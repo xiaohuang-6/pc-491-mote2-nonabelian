@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+*.o
+work/
+scripts/crosscheck
+.DS_Store

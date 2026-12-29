@@ -1,0 +1,436 @@
+{
+  "theorem": "T4",
+  "title": "Exact (2,4)-admissible Moore-Read torus ground-state degeneracies, momentum folding, and PES quasihole counting",
+  "status": "PASS",
+  "summary": {
+    "clusters_checked": 9,
+    "even_N_gsd_all_6": true,
+    "odd_N_gsd_all_2": true,
+    "PES_Ns24_NA3_exact": 1952,
+    "PES_Ns24_NA4_exact": 9282,
+    "PES_Ns28_NA3_exact": 3192,
+    "PES_Ns32_NA3_exact": 4864,
+    "chen_2405_08386_1952_match": true
+  },
+  "torus_gsd_table": [
+    {
+      "N_s": 16,
+      "N_h": 8,
+      "parity_N_h": "even",
+      "cluster_Nx_Ny": [
+        4,
+        4
+      ],
+      "gsd_exact": 6,
+      "gsd_expected": 6,
+      "k1d_sectors": {
+        "4": 2,
+        "0": 1,
+        "12": 2,
+        "8": 1
+      },
+      "k2d_folded_sectors": {
+        "(0,0)": 6
+      },
+      "root_patterns": [
+        "0011001100110011",
+        "0101010101010101",
+        "0110011001100110",
+        "1001100110011001",
+        "1010101010101010",
+        "1100110011001100"
+      ]
+    },
+    {
+      "N_s": 18,
+      "N_h": 9,
+      "parity_N_h": "odd",
+      "cluster_Nx_Ny": [
+        3,
+        6
+      ],
+      "gsd_exact": 2,
+      "gsd_expected": 2,
+      "k1d_sectors": {
+        "9": 1,
+        "0": 1
+      },
+      "k2d_folded_sectors": {
+        "(0,0)": 1,
+        "(0,3)": 1
+      },
+      "root_patterns": [
+        "010101010101010101",
+        "101010101010101010"
+      ]
+    },
+    {
+      "N_s": 20,
+      "N_h": 10,
+      "parity_N_h": "even",
+      "cluster_Nx_Ny": [
+        4,
+        5
+      ],
+      "gsd_exact": 6,
+      "gsd_expected": 6,
+      "k1d_sectors": {
+        "5": 2,
+        "0": 1,
+        "15": 2,
+        "10": 1
+      },
+      "k2d_folded_sectors": {
+        "(1,0)": 2,
+        "(0,0)": 1,
+        "(3,0)": 2,
+        "(2,0)": 1
+      },
+      "root_patterns": [
+        "00110011001100110011",
+        "01010101010101010101",
+        "01100110011001100110",
+        "10011001100110011001",
+        "10101010101010101010",
+        "11001100110011001100"
+      ]
+    },
+    {
+      "N_s": 22,
+      "N_h": 11,
+      "parity_N_h": "odd",
+      "cluster_Nx_Ny": [
+        2,
+        11
+      ],
+      "gsd_exact": 2,
+      "gsd_expected": 2,
+      "k1d_sectors": {
+        "11": 1,
+        "0": 1
+      },
+      "k2d_folded_sectors": {
+        "(1,0)": 1,
+        "(0,0)": 1
+      },
+      "root_patterns": [
+        "0101010101010101010101",
+        "1010101010101010101010"
+      ]
+    },
+    {
+      "N_s": 24,
+      "N_h": 12,
+      "parity_N_h": "even",
+      "cluster_Nx_Ny": [
+        4,
+        6
+      ],
+      "gsd_exact": 6,
+      "gsd_expected": 6,
+      "k1d_sectors": {
+        "6": 2,
+        "0": 1,
+        "18": 2,
+        "12": 1
+      },
+      "k2d_folded_sectors": {
+        "(2,0)": 4,
+        "(0,0)": 2
+      },
+      "root_patterns": [
+        "001100110011001100110011",
+        "010101010101010101010101",
+        "011001100110011001100110",
+        "100110011001100110011001",
+        "101010101010101010101010",
+        "110011001100110011001100"
+      ]
+    },
+    {
+      "N_s": 26,
+      "N_h": 13,
+      "parity_N_h": "odd",
+      "cluster_Nx_Ny": [
+        2,
+        13
+      ],
+      "gsd_exact": 2,
+      "gsd_expected": 2,
+      "k1d_sectors": {
+        "13": 1,
+        "0": 1
+      },
+      "k2d_folded_sectors": {
+        "(1,0)": 1,
+        "(0,0)": 1
+      },
+      "root_patterns": [
+        "01010101010101010101010101",
+        "10101010101010101010101010"
+      ]
+    },
+    {
+      "N_s": 28,
+      "N_h": 14,
+      "parity_N_h": "even",
+      "cluster_Nx_Ny": [
+        4,
+        7
+      ],
+      "gsd_exact": 6,
+      "gsd_expected": 6,
+      "k1d_sectors": {
+        "7": 2,
+        "0": 1,
+        "21": 2,
+        "14": 1
+      },
+      "k2d_folded_sectors": {
+        "(3,0)": 2,
+        "(0,0)": 1,
+        "(1,0)": 2,
+        "(2,0)": 1
+      },
+      "root_patterns": [
+        "0011001100110011001100110011",
+        "0101010101010101010101010101",
+        "0110011001100110011001100110",
+        "1001100110011001100110011001",
+        "1010101010101010101010101010",
+        "1100110011001100110011001100"
+      ]
+    },
+    {
+      "N_s": 30,
+      "N_h": 15,
+      "parity_N_h": "odd",
+      "cluster_Nx_Ny": [
+        5,
+        6
+      ],
+      "gsd_exact": 2,
+      "gsd_expected": 2,
+      "k1d_sectors": {
+        "15": 1,
+        "0": 1
+      },
+      "k2d_folded_sectors": {
+        "(0,3)": 1,
+        "(0,0)": 1
+      },
+      "root_patterns": [
+        "010101010101010101010101010101",
+        "101010101010101010101010101010"
+      ]
+    },
+    {
+      "N_s": 32,
+      "N_h": 16,
+      "parity_N_h": "even",
+      "cluster_Nx_Ny": [
+        4,
+        8
+      ],
+      "gsd_exact": 6,
+      "gsd_expected": 6,
+      "k1d_sectors": {
+        "8": 2,
+        "0": 1,
+        "24": 2,
+        "16": 1
+      },
+      "k2d_folded_sectors": {
+        "(0,0)": 6
+      },
+      "root_patterns": [
+        "00110011001100110011001100110011",
+        "01010101010101010101010101010101",
+        "01100110011001100110011001100110",
+        "10011001100110011001100110011001",
+        "10101010101010101010101010101010",
+        "11001100110011001100110011001100"
+      ]
+    }
+  ],
+  "pes_counting_table": [
+    {
+      "N_s": 16,
+      "N_A": 1,
+      "N_MR_2_4_admissible": 16,
+      "hilbert_C_Ns_NA": 16,
+      "fraction_below_entanglement_gap": 1.0
+    },
+    {
+      "N_s": 16,
+      "N_A": 2,
+      "N_MR_2_4_admissible": 120,
+      "hilbert_C_Ns_NA": 120,
+      "fraction_below_entanglement_gap": 1.0
+    },
+    {
+      "N_s": 16,
+      "N_A": 3,
+      "N_MR_2_4_admissible": 512,
+      "hilbert_C_Ns_NA": 560,
+      "fraction_below_entanglement_gap": 0.914286
+    },
+    {
+      "N_s": 16,
+      "N_A": 4,
+      "N_MR_2_4_admissible": 1308,
+      "hilbert_C_Ns_NA": 1820,
+      "fraction_below_entanglement_gap": 0.718681
+    },
+    {
+      "N_s": 20,
+      "N_A": 1,
+      "N_MR_2_4_admissible": 20,
+      "hilbert_C_Ns_NA": 20,
+      "fraction_below_entanglement_gap": 1.0
+    },
+    {
+      "N_s": 20,
+      "N_A": 2,
+      "N_MR_2_4_admissible": 190,
+      "hilbert_C_Ns_NA": 190,
+      "fraction_below_entanglement_gap": 1.0
+    },
+    {
+      "N_s": 20,
+      "N_A": 3,
+      "N_MR_2_4_admissible": 1080,
+      "hilbert_C_Ns_NA": 1140,
+      "fraction_below_entanglement_gap": 0.947368
+    },
+    {
+      "N_s": 20,
+      "N_A": 4,
+      "N_MR_2_4_admissible": 3965,
+      "hilbert_C_Ns_NA": 4845,
+      "fraction_below_entanglement_gap": 0.818369
+    },
+    {
+      "N_s": 24,
+      "N_A": 1,
+      "N_MR_2_4_admissible": 24,
+      "hilbert_C_Ns_NA": 24,
+      "fraction_below_entanglement_gap": 1.0
+    },
+    {
+      "N_s": 24,
+      "N_A": 2,
+      "N_MR_2_4_admissible": 276,
+      "hilbert_C_Ns_NA": 276,
+      "fraction_below_entanglement_gap": 1.0
+    },
+    {
+      "N_s": 24,
+      "N_A": 3,
+      "N_MR_2_4_admissible": 1952,
+      "hilbert_C_Ns_NA": 2024,
+      "fraction_below_entanglement_gap": 0.964427
+    },
+    {
+      "N_s": 24,
+      "N_A": 4,
+      "N_MR_2_4_admissible": 9282,
+      "hilbert_C_Ns_NA": 10626,
+      "fraction_below_entanglement_gap": 0.873518
+    },
+    {
+      "N_s": 28,
+      "N_A": 1,
+      "N_MR_2_4_admissible": 28,
+      "hilbert_C_Ns_NA": 28,
+      "fraction_below_entanglement_gap": 1.0
+    },
+    {
+      "N_s": 28,
+      "N_A": 2,
+      "N_MR_2_4_admissible": 378,
+      "hilbert_C_Ns_NA": 378,
+      "fraction_below_entanglement_gap": 1.0
+    },
+    {
+      "N_s": 28,
+      "N_A": 3,
+      "N_MR_2_4_admissible": 3192,
+      "hilbert_C_Ns_NA": 3276,
+      "fraction_below_entanglement_gap": 0.974359
+    },
+    {
+      "N_s": 28,
+      "N_A": 4,
+      "N_MR_2_4_admissible": 18571,
+      "hilbert_C_Ns_NA": 20475,
+      "fraction_below_entanglement_gap": 0.907009
+    },
+    {
+      "N_s": 32,
+      "N_A": 1,
+      "N_MR_2_4_admissible": 32,
+      "hilbert_C_Ns_NA": 32,
+      "fraction_below_entanglement_gap": 1.0
+    },
+    {
+      "N_s": 32,
+      "N_A": 2,
+      "N_MR_2_4_admissible": 496,
+      "hilbert_C_Ns_NA": 496,
+      "fraction_below_entanglement_gap": 1.0
+    },
+    {
+      "N_s": 32,
+      "N_A": 3,
+      "N_MR_2_4_admissible": 4864,
+      "hilbert_C_Ns_NA": 4960,
+      "fraction_below_entanglement_gap": 0.980645
+    },
+    {
+      "N_s": 32,
+      "N_A": 4,
+      "N_MR_2_4_admissible": 33400,
+      "hilbert_C_Ns_NA": 35960,
+      "fraction_below_entanglement_gap": 0.92881
+    }
+  ],
+  "phase_discrimination_table": [
+    {
+      "phase": "Moore-Read Pfaffian / anti-Pfaffian / PH-Pfaffian (odd n)",
+      "pauli_rule": "(k, r) = (2, 4): <= 2 particles in any 4 consecutive orbitals",
+      "torus_gsd_even_N": 6,
+      "torus_gsd_odd_N": 2,
+      "flux_period_per_state_Phi0": 2,
+      "sector_chern_sum_example": "C = 1 over each 2-state momentum sector => C_bar = 1/2 per state",
+      "pes_rule_matches_quasiholes": true
+    },
+    {
+      "phase": "Abelian Halperin (3,3,1) / (1,1,3) / U(1)_8 (even n)",
+      "pauli_rule": "det(K) = +-8 (2-component or paired charge-2e Laughlin)",
+      "torus_gsd_even_N": 8,
+      "torus_gsd_odd_N": 8,
+      "flux_period_per_state_Phi0": 2,
+      "sector_chern_sum_example": "Total C = 4 over 8-fold manifold => C_bar = 1/2 per state",
+      "pes_rule_matches_quasiholes": false
+    },
+    {
+      "phase": "Striped / checkerboard CDW in band 2 (+ C=1 band 1)",
+      "pauli_rule": "Period-2 charge modulation (e.g. 1010... or 1100...)",
+      "torus_gsd_even_N": 2,
+      "torus_gsd_odd_N": 2,
+      "flux_period_per_state_Phi0": 1,
+      "sector_chern_sum_example": "C_band2 = 0 (total C = 1 from filled band 1; sigma_xy = 1 e^2/h)",
+      "pes_rule_matches_quasiholes": false
+    },
+    {
+      "phase": "Anomalous Hall crystal C=1 in band 2 (+ C=1 band 1)",
+      "pauli_rule": "Spontaneously broken translation with Chern band",
+      "torus_gsd_even_N": 4,
+      "torus_gsd_odd_N": 4,
+      "flux_period_per_state_Phi0": 1,
+      "sector_chern_sum_example": "C_band2 = 1 (total C = 2; sigma_xy = 2 e^2/h)",
+      "pes_rule_matches_quasiholes": false
+    }
+  ]
+}

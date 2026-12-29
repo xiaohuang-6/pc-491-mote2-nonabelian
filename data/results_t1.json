@@ -1,0 +1,673 @@
+{
+  "theorem": "T1",
+  "title": "Kitaev 16-fold way classification, Gauss-Milgram identities, K-matrices, and background-Chern shifts at nu_h=3/2",
+  "status": "PASS",
+  "precision_dps": 80,
+  "summary": {
+    "theories_verified": 16,
+    "non_abelian_odd_n_count": 8,
+    "abelian_even_n_count": 8,
+    "max_gauss_milgram_err_bare": "0.000e+00",
+    "max_gauss_milgram_err_extended": "0.000e+00",
+    "half_integer_parity_theorem_all_16": true,
+    "abelian_k_matrices_verified": 8
+  },
+  "kitaev_16fold_table": [
+    {
+      "n_mod16": 0,
+      "n_signed": 0,
+      "name": "U(1)_8 (strong pairing, K=8)",
+      "non_abelian": false,
+      "bare_fusion": "Z_2 x Z_2",
+      "min_qp_charge_over_e": "1/4",
+      "min_qp_quantum_dim": "1",
+      "h_e_over_4_mod1": "1/16",
+      "bosonic_anyons_count": 16,
+      "fermionic_anyons_mod_el": 8,
+      "torus_gsd_even_N": 8,
+      "torus_gsd_odd_N": 8,
+      "c_val_second_band": "1",
+      "kappa_over_kappa0_mote2_3_2": "2",
+      "kappa_over_kappa0_mote2_5_2": "1",
+      "kappa_over_kappa0_gaas_5_2": "3",
+      "gm_bare_err": "0.000e+00",
+      "gm_ext_err": "0.000e+00",
+      "super_modular_cancel_err": "0.000e+00",
+      "half_integer_parity_match": true
+    },
+    {
+      "n_mod16": 1,
+      "n_signed": 1,
+      "name": "Moore-Read Pfaffian (Pf)",
+      "non_abelian": true,
+      "bare_fusion": "Ising (sigma x sigma = 1 + psi)",
+      "min_qp_charge_over_e": "1/4",
+      "min_qp_quantum_dim": "sqrt(2)",
+      "h_e_over_4_mod1": "1/8",
+      "bosonic_anyons_count": 12,
+      "fermionic_anyons_mod_el": 6,
+      "torus_gsd_even_N": 6,
+      "torus_gsd_odd_N": 2,
+      "c_val_second_band": "3/2",
+      "kappa_over_kappa0_mote2_3_2": "5/2",
+      "kappa_over_kappa0_mote2_5_2": "3/2",
+      "kappa_over_kappa0_gaas_5_2": "7/2",
+      "gm_bare_err": "0.000e+00",
+      "gm_ext_err": "0.000e+00",
+      "super_modular_cancel_err": "0.000e+00",
+      "half_integer_parity_match": true
+    },
+    {
+      "n_mod16": 2,
+      "n_signed": 2,
+      "name": "Halperin (3,3,1)",
+      "non_abelian": false,
+      "bare_fusion": "Z_4",
+      "min_qp_charge_over_e": "1/4",
+      "min_qp_quantum_dim": "1",
+      "h_e_over_4_mod1": "3/16",
+      "bosonic_anyons_count": 16,
+      "fermionic_anyons_mod_el": 8,
+      "torus_gsd_even_N": 8,
+      "torus_gsd_odd_N": 8,
+      "c_val_second_band": "2",
+      "kappa_over_kappa0_mote2_3_2": "3",
+      "kappa_over_kappa0_mote2_5_2": "2",
+      "kappa_over_kappa0_gaas_5_2": "4",
+      "gm_bare_err": "0.000e+00",
+      "gm_ext_err": "0.000e+00",
+      "super_modular_cancel_err": "0.000e+00",
+      "half_integer_parity_match": true
+    },
+    {
+      "n_mod16": 3,
+      "n_signed": 3,
+      "name": "SU(2)_2 / f-wave Pfaffian",
+      "non_abelian": true,
+      "bare_fusion": "Ising (sigma x sigma = 1 + psi)",
+      "min_qp_charge_over_e": "1/4",
+      "min_qp_quantum_dim": "sqrt(2)",
+      "h_e_over_4_mod1": "1/4",
+      "bosonic_anyons_count": 12,
+      "fermionic_anyons_mod_el": 6,
+      "torus_gsd_even_N": 6,
+      "torus_gsd_odd_N": 2,
+      "c_val_second_band": "5/2",
+      "kappa_over_kappa0_mote2_3_2": "7/2",
+      "kappa_over_kappa0_mote2_5_2": "5/2",
+      "kappa_over_kappa0_gaas_5_2": "9/2",
+      "gm_bare_err": "0.000e+00",
+      "gm_ext_err": "0.000e+00",
+      "super_modular_cancel_err": "0.000e+00",
+      "half_integer_parity_match": true
+    },
+    {
+      "n_mod16": 4,
+      "n_signed": 4,
+      "name": "Z_2 x U(1)_8 (c_val=3)",
+      "non_abelian": false,
+      "bare_fusion": "Z_2 x Z_2",
+      "min_qp_charge_over_e": "1/4",
+      "min_qp_quantum_dim": "1",
+      "h_e_over_4_mod1": "5/16",
+      "bosonic_anyons_count": 16,
+      "fermionic_anyons_mod_el": 8,
+      "torus_gsd_even_N": 8,
+      "torus_gsd_odd_N": 8,
+      "c_val_second_band": "3",
+      "kappa_over_kappa0_mote2_3_2": "4",
+      "kappa_over_kappa0_mote2_5_2": "3",
+      "kappa_over_kappa0_gaas_5_2": "5",
+      "gm_bare_err": "0.000e+00",
+      "gm_ext_err": "0.000e+00",
+      "super_modular_cancel_err": "0.000e+00",
+      "half_integer_parity_match": true
+    },
+    {
+      "n_mod16": 5,
+      "n_signed": 5,
+      "name": "Kitaev n=5 (non-Abelian)",
+      "non_abelian": true,
+      "bare_fusion": "Ising (sigma x sigma = 1 + psi)",
+      "min_qp_charge_over_e": "1/4",
+      "min_qp_quantum_dim": "sqrt(2)",
+      "h_e_over_4_mod1": "3/8",
+      "bosonic_anyons_count": 12,
+      "fermionic_anyons_mod_el": 6,
+      "torus_gsd_even_N": 6,
+      "torus_gsd_odd_N": 2,
+      "c_val_second_band": "7/2",
+      "kappa_over_kappa0_mote2_3_2": "9/2",
+      "kappa_over_kappa0_mote2_5_2": "7/2",
+      "kappa_over_kappa0_gaas_5_2": "11/2",
+      "gm_bare_err": "0.000e+00",
+      "gm_ext_err": "0.000e+00",
+      "super_modular_cancel_err": "0.000e+00",
+      "half_integer_parity_match": true
+    },
+    {
+      "n_mod16": 6,
+      "n_signed": 6,
+      "name": "Abelian n=6 (c_val=4)",
+      "non_abelian": false,
+      "bare_fusion": "Z_4",
+      "min_qp_charge_over_e": "1/4",
+      "min_qp_quantum_dim": "1",
+      "h_e_over_4_mod1": "7/16",
+      "bosonic_anyons_count": 16,
+      "fermionic_anyons_mod_el": 8,
+      "torus_gsd_even_N": 8,
+      "torus_gsd_odd_N": 8,
+      "c_val_second_band": "4",
+      "kappa_over_kappa0_mote2_3_2": "5",
+      "kappa_over_kappa0_mote2_5_2": "4",
+      "kappa_over_kappa0_gaas_5_2": "6",
+      "gm_bare_err": "0.000e+00",
+      "gm_ext_err": "0.000e+00",
+      "super_modular_cancel_err": "0.000e+00",
+      "half_integer_parity_match": true
+    },
+    {
+      "n_mod16": 7,
+      "n_signed": 7,
+      "name": "Kitaev n=7 (non-Abelian)",
+      "non_abelian": true,
+      "bare_fusion": "Ising (sigma x sigma = 1 + psi)",
+      "min_qp_charge_over_e": "1/4",
+      "min_qp_quantum_dim": "sqrt(2)",
+      "h_e_over_4_mod1": "1/2",
+      "bosonic_anyons_count": 12,
+      "fermionic_anyons_mod_el": 6,
+      "torus_gsd_even_N": 6,
+      "torus_gsd_odd_N": 2,
+      "c_val_second_band": "9/2",
+      "kappa_over_kappa0_mote2_3_2": "11/2",
+      "kappa_over_kappa0_mote2_5_2": "9/2",
+      "kappa_over_kappa0_gaas_5_2": "13/2",
+      "gm_bare_err": "0.000e+00",
+      "gm_ext_err": "0.000e+00",
+      "super_modular_cancel_err": "0.000e+00",
+      "half_integer_parity_match": true
+    },
+    {
+      "n_mod16": 8,
+      "n_signed": -8,
+      "name": "SO(8)_1 x U(1)_8 / Z_2 (3-fermion)",
+      "non_abelian": false,
+      "bare_fusion": "Z_2 x Z_2",
+      "min_qp_charge_over_e": "1/4",
+      "min_qp_quantum_dim": "1",
+      "h_e_over_4_mod1": "9/16",
+      "bosonic_anyons_count": 16,
+      "fermionic_anyons_mod_el": 8,
+      "torus_gsd_even_N": 8,
+      "torus_gsd_odd_N": 8,
+      "c_val_second_band": "-3",
+      "kappa_over_kappa0_mote2_3_2": "-2",
+      "kappa_over_kappa0_mote2_5_2": "-3",
+      "kappa_over_kappa0_gaas_5_2": "-1",
+      "gm_bare_err": "0.000e+00",
+      "gm_ext_err": "0.000e+00",
+      "super_modular_cancel_err": "0.000e+00",
+      "half_integer_parity_match": true
+    },
+    {
+      "n_mod16": 9,
+      "n_signed": -7,
+      "name": "Kitaev n=-7 (non-Abelian)",
+      "non_abelian": true,
+      "bare_fusion": "Ising (sigma x sigma = 1 + psi)",
+      "min_qp_charge_over_e": "1/4",
+      "min_qp_quantum_dim": "sqrt(2)",
+      "h_e_over_4_mod1": "5/8",
+      "bosonic_anyons_count": 12,
+      "fermionic_anyons_mod_el": 6,
+      "torus_gsd_even_N": 6,
+      "torus_gsd_odd_N": 2,
+      "c_val_second_band": "-5/2",
+      "kappa_over_kappa0_mote2_3_2": "-3/2",
+      "kappa_over_kappa0_mote2_5_2": "-5/2",
+      "kappa_over_kappa0_gaas_5_2": "-1/2",
+      "gm_bare_err": "0.000e+00",
+      "gm_ext_err": "0.000e+00",
+      "super_modular_cancel_err": "0.000e+00",
+      "half_integer_parity_match": true
+    },
+    {
+      "n_mod16": 10,
+      "n_signed": -6,
+      "name": "Abelian n=-6 (c_val=-2)",
+      "non_abelian": false,
+      "bare_fusion": "Z_4",
+      "min_qp_charge_over_e": "1/4",
+      "min_qp_quantum_dim": "1",
+      "h_e_over_4_mod1": "11/16",
+      "bosonic_anyons_count": 16,
+      "fermionic_anyons_mod_el": 8,
+      "torus_gsd_even_N": 8,
+      "torus_gsd_odd_N": 8,
+      "c_val_second_band": "-2",
+      "kappa_over_kappa0_mote2_3_2": "-1",
+      "kappa_over_kappa0_mote2_5_2": "-2",
+      "kappa_over_kappa0_gaas_5_2": "0",
+      "gm_bare_err": "0.000e+00",
+      "gm_ext_err": "0.000e+00",
+      "super_modular_cancel_err": "0.000e+00",
+      "half_integer_parity_match": true
+    },
+    {
+      "n_mod16": 11,
+      "n_signed": -5,
+      "name": "Kitaev n=-5 (non-Abelian)",
+      "non_abelian": true,
+      "bare_fusion": "Ising (sigma x sigma = 1 + psi)",
+      "min_qp_charge_over_e": "1/4",
+      "min_qp_quantum_dim": "sqrt(2)",
+      "h_e_over_4_mod1": "3/4",
+      "bosonic_anyons_count": 12,
+      "fermionic_anyons_mod_el": 6,
+      "torus_gsd_even_N": 6,
+      "torus_gsd_odd_N": 2,
+      "c_val_second_band": "-3/2",
+      "kappa_over_kappa0_mote2_3_2": "-1/2",
+      "kappa_over_kappa0_mote2_5_2": "-3/2",
+      "kappa_over_kappa0_gaas_5_2": "1/2",
+      "gm_bare_err": "0.000e+00",
+      "gm_ext_err": "0.000e+00",
+      "super_modular_cancel_err": "0.000e+00",
+      "half_integer_parity_match": true
+    },
+    {
+      "n_mod16": 12,
+      "n_signed": -4,
+      "name": "anti-(3,3,1) [1 + bar(331)]",
+      "non_abelian": false,
+      "bare_fusion": "Z_2 x Z_2",
+      "min_qp_charge_over_e": "1/4",
+      "min_qp_quantum_dim": "1",
+      "h_e_over_4_mod1": "13/16",
+      "bosonic_anyons_count": 16,
+      "fermionic_anyons_mod_el": 8,
+      "torus_gsd_even_N": 8,
+      "torus_gsd_odd_N": 8,
+      "c_val_second_band": "-1",
+      "kappa_over_kappa0_mote2_3_2": "0",
+      "kappa_over_kappa0_mote2_5_2": "-1",
+      "kappa_over_kappa0_gaas_5_2": "1",
+      "gm_bare_err": "0.000e+00",
+      "gm_ext_err": "0.000e+00",
+      "super_modular_cancel_err": "0.000e+00",
+      "half_integer_parity_match": true
+    },
+    {
+      "n_mod16": 13,
+      "n_signed": -3,
+      "name": "anti-Pfaffian (aPf)",
+      "non_abelian": true,
+      "bare_fusion": "Ising (sigma x sigma = 1 + psi)",
+      "min_qp_charge_over_e": "1/4",
+      "min_qp_quantum_dim": "sqrt(2)",
+      "h_e_over_4_mod1": "7/8",
+      "bosonic_anyons_count": 12,
+      "fermionic_anyons_mod_el": 6,
+      "torus_gsd_even_N": 6,
+      "torus_gsd_odd_N": 2,
+      "c_val_second_band": "-1/2",
+      "kappa_over_kappa0_mote2_3_2": "1/2",
+      "kappa_over_kappa0_mote2_5_2": "-1/2",
+      "kappa_over_kappa0_gaas_5_2": "3/2",
+      "gm_bare_err": "0.000e+00",
+      "gm_ext_err": "0.000e+00",
+      "super_modular_cancel_err": "0.000e+00",
+      "half_integer_parity_match": true
+    },
+    {
+      "n_mod16": 14,
+      "n_signed": -2,
+      "name": "Halperin (1,1,3) / anti-U(1)_8",
+      "non_abelian": false,
+      "bare_fusion": "Z_4",
+      "min_qp_charge_over_e": "1/4",
+      "min_qp_quantum_dim": "1",
+      "h_e_over_4_mod1": "15/16",
+      "bosonic_anyons_count": 16,
+      "fermionic_anyons_mod_el": 8,
+      "torus_gsd_even_N": 8,
+      "torus_gsd_odd_N": 8,
+      "c_val_second_band": "0",
+      "kappa_over_kappa0_mote2_3_2": "1",
+      "kappa_over_kappa0_mote2_5_2": "0",
+      "kappa_over_kappa0_gaas_5_2": "2",
+      "gm_bare_err": "0.000e+00",
+      "gm_ext_err": "0.000e+00",
+      "super_modular_cancel_err": "0.000e+00",
+      "half_integer_parity_match": true
+    },
+    {
+      "n_mod16": 15,
+      "n_signed": -1,
+      "name": "PH-Pfaffian (PH-Pf)",
+      "non_abelian": true,
+      "bare_fusion": "Ising (sigma x sigma = 1 + psi)",
+      "min_qp_charge_over_e": "1/4",
+      "min_qp_quantum_dim": "sqrt(2)",
+      "h_e_over_4_mod1": "0",
+      "bosonic_anyons_count": 12,
+      "fermionic_anyons_mod_el": 6,
+      "torus_gsd_even_N": 6,
+      "torus_gsd_odd_N": 2,
+      "c_val_second_band": "1/2",
+      "kappa_over_kappa0_mote2_3_2": "3/2",
+      "kappa_over_kappa0_mote2_5_2": "1/2",
+      "kappa_over_kappa0_gaas_5_2": "5/2",
+      "gm_bare_err": "0.000e+00",
+      "gm_ext_err": "0.000e+00",
+      "super_modular_cancel_err": "0.000e+00",
+      "half_integer_parity_match": true
+    }
+  ],
+  "ising_braiding_verification": {
+    "Pf": {
+      "n_signed": 1,
+      "kappa_FS": 1,
+      "h_sigma": "1/16",
+      "R_ss_1_arg_over_pi": "-1/8",
+      "R_ss_psi_arg_over_pi": "3/8",
+      "monodromy_ratio_psi_over_1": "-1",
+      "yang_baxter_err": "6.946e-164",
+      "hexagon_err": "2.398e-167",
+      "hexagon_inv_err": "2.398e-167"
+    },
+    "PH-Pf": {
+      "n_signed": -1,
+      "kappa_FS": 1,
+      "h_sigma": "-1/16",
+      "R_ss_1_arg_over_pi": "1/8",
+      "R_ss_psi_arg_over_pi": "-3/8",
+      "monodromy_ratio_psi_over_1": "-1",
+      "yang_baxter_err": "6.946e-164",
+      "hexagon_err": "2.398e-167",
+      "hexagon_inv_err": "2.398e-167"
+    },
+    "aPf": {
+      "n_signed": -3,
+      "kappa_FS": -1,
+      "h_sigma": "-3/16",
+      "R_ss_1_arg_over_pi": "11/8",
+      "R_ss_psi_arg_over_pi": "-1/8",
+      "monodromy_ratio_psi_over_1": "-1",
+      "yang_baxter_err": "1.146e-162",
+      "hexagon_err": "2.398e-167",
+      "hexagon_inv_err": "2.398e-167"
+    },
+    "SU(2)_2": {
+      "n_signed": 3,
+      "kappa_FS": -1,
+      "h_sigma": "3/16",
+      "R_ss_1_arg_over_pi": "5/8",
+      "R_ss_psi_arg_over_pi": "17/8",
+      "monodromy_ratio_psi_over_1": "-1",
+      "yang_baxter_err": "1.146e-162",
+      "hexagon_err": "2.398e-167",
+      "hexagon_inv_err": "2.398e-167"
+    }
+  },
+  "abelian_and_crystalline_competitors": [
+    {
+      "name": "U(1)_8 (strong pairing, n=0)",
+      "K": [
+        [
+          8
+        ]
+      ],
+      "t": [
+        2
+      ],
+      "det_K": 8,
+      "gsd_torus": 8,
+      "sigma_val_e2_over_h": "1/2",
+      "sigma_total_nu3_2": "3/2",
+      "c_val": 1,
+      "kappa_over_kappa0_nu3_2": "2",
+      "min_qp_charge_over_e": "1/4",
+      "h_min_qp_mod1": "1/16",
+      "spin_charge_ok": true,
+      "n_16fold": 0,
+      "kitaev_spin_match": true
+    },
+    {
+      "name": "Halperin (3,3,1) (n=+2)",
+      "K": [
+        [
+          3,
+          1
+        ],
+        [
+          1,
+          3
+        ]
+      ],
+      "t": [
+        1,
+        1
+      ],
+      "det_K": 8,
+      "gsd_torus": 8,
+      "sigma_val_e2_over_h": "1/2",
+      "sigma_total_nu3_2": "3/2",
+      "c_val": 2,
+      "kappa_over_kappa0_nu3_2": "3",
+      "min_qp_charge_over_e": "1/4",
+      "h_min_qp_mod1": "3/16",
+      "spin_charge_ok": true,
+      "n_16fold": 2,
+      "kitaev_spin_match": true
+    },
+    {
+      "name": "Halperin (1,1,3) (n=-2)",
+      "K": [
+        [
+          1,
+          3
+        ],
+        [
+          3,
+          1
+        ]
+      ],
+      "t": [
+        1,
+        1
+      ],
+      "det_K": -8,
+      "gsd_torus": 8,
+      "sigma_val_e2_over_h": "1/2",
+      "sigma_total_nu3_2": "3/2",
+      "c_val": 0,
+      "kappa_over_kappa0_nu3_2": "1",
+      "min_qp_charge_over_e": "1/4",
+      "h_min_qp_mod1": "15/16",
+      "spin_charge_ok": true,
+      "n_16fold": -2,
+      "kitaev_spin_match": true
+    },
+    {
+      "name": "anti-(3,3,1) [1+bar(331)] (n=-4)",
+      "K": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          -3,
+          -1
+        ],
+        [
+          0,
+          -1,
+          -3
+        ]
+      ],
+      "t": [
+        1,
+        1,
+        1
+      ],
+      "det_K": 8,
+      "gsd_torus": 8,
+      "sigma_val_e2_over_h": "1/2",
+      "sigma_total_nu3_2": "3/2",
+      "c_val": -1,
+      "kappa_over_kappa0_nu3_2": "0",
+      "min_qp_charge_over_e": "1/4",
+      "h_min_qp_mod1": "13/16",
+      "spin_charge_ok": true,
+      "n_16fold": -4,
+      "kitaev_spin_match": true
+    },
+    {
+      "name": "anti-U(1)_8 [1+bar(8)] (n=-2)",
+      "K": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          -8
+        ]
+      ],
+      "t": [
+        1,
+        2
+      ],
+      "det_K": -8,
+      "gsd_torus": 8,
+      "sigma_val_e2_over_h": "1/2",
+      "sigma_total_nu3_2": "3/2",
+      "c_val": 0,
+      "kappa_over_kappa0_nu3_2": "1",
+      "min_qp_charge_over_e": "1/4",
+      "h_min_qp_mod1": "15/16",
+      "spin_charge_ok": true,
+      "n_16fold": -2,
+      "kitaev_spin_match": true
+    },
+    {
+      "name": "Z_2-dressed Abelian (n=+4)",
+      "K": [
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          1,
+          1,
+          3
+        ]
+      ],
+      "t": [
+        0,
+        0,
+        1
+      ],
+      "det_K": 8,
+      "gsd_torus": 8,
+      "sigma_val_e2_over_h": "1/2",
+      "sigma_total_nu3_2": "3/2",
+      "c_val": 3,
+      "kappa_over_kappa0_nu3_2": "4",
+      "min_qp_charge_over_e": "1/4",
+      "h_min_qp_mod1": "5/16",
+      "spin_charge_ok": true,
+      "n_16fold": 4,
+      "kitaev_spin_match": true
+    },
+    {
+      "name": "Trivial CDW in band 2 (+C=1 band 1)",
+      "K": [
+        [
+          1
+        ]
+      ],
+      "t": [
+        0
+      ],
+      "det_K": 1,
+      "gsd_torus": 2,
+      "sigma_val_e2_over_h": "0",
+      "sigma_total_nu3_2": "1",
+      "c_val": 0,
+      "kappa_over_kappa0_nu3_2": "1",
+      "min_qp_charge_over_e": "1",
+      "h_min_qp_mod1": "1/2",
+      "spin_charge_ok": true,
+      "n_16fold": null,
+      "kitaev_spin_match": null
+    },
+    {
+      "name": "Anomalous Hall Crystal C=1 in band 2 (+C=1 band 1)",
+      "K": [
+        [
+          1
+        ]
+      ],
+      "t": [
+        1
+      ],
+      "det_K": 1,
+      "gsd_torus": 1,
+      "sigma_val_e2_over_h": "1",
+      "sigma_total_nu3_2": "2",
+      "c_val": 1,
+      "kappa_over_kappa0_nu3_2": "2",
+      "min_qp_charge_over_e": "1",
+      "h_min_qp_mod1": "1/2",
+      "spin_charge_ok": true,
+      "n_16fold": null,
+      "kitaev_spin_match": null
+    }
+  ],
+  "helical_nu3_tr_pair": [
+    {
+      "state": "Pf x bar(Pf)",
+      "sigma_xy_net_e2_over_h": "0",
+      "kappa_xy_net_over_kappa0": "0",
+      "edge_G_helical_e2_over_h_per_edge": "3/2",
+      "edge_thermal_non_eq_over_kappa0": "5",
+      "note": "Exact TR cancellation forces sigma_xy=0 and kappa_xy=0 even when each valley is non-Abelian."
+    },
+    {
+      "state": "PH-Pf x bar(PH-Pf)",
+      "sigma_xy_net_e2_over_h": "0",
+      "kappa_xy_net_over_kappa0": "0",
+      "edge_G_helical_e2_over_h_per_edge": "3/2",
+      "edge_thermal_non_eq_over_kappa0": "3",
+      "note": "Exact TR cancellation forces sigma_xy=0 and kappa_xy=0 even when each valley is non-Abelian."
+    },
+    {
+      "state": "aPf x bar(aPf)",
+      "sigma_xy_net_e2_over_h": "0",
+      "kappa_xy_net_over_kappa0": "0",
+      "edge_G_helical_e2_over_h_per_edge": "3/2",
+      "edge_thermal_non_eq_over_kappa0": "1",
+      "note": "Exact TR cancellation forces sigma_xy=0 and kappa_xy=0 even when each valley is non-Abelian."
+    },
+    {
+      "state": "331 x bar(331)",
+      "sigma_xy_net_e2_over_h": "0",
+      "kappa_xy_net_over_kappa0": "0",
+      "edge_G_helical_e2_over_h_per_edge": "3/2",
+      "edge_thermal_non_eq_over_kappa0": "6",
+      "note": "Exact TR cancellation forces sigma_xy=0 and kappa_xy=0 even when each valley is non-Abelian."
+    }
+  ]
+}

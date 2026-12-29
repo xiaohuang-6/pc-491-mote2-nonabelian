@@ -1,0 +1,289 @@
+{
+  "theorem": "T5",
+  "title": "Experimental identifiability bounds: exact SI thermal quantum, gap activation windows, hypothesis-testing precision, and probe-set degeneracy resolution",
+  "status": "PASS",
+  "precision_dps": 80,
+  "summary": {
+    "kappa0_20mK_pW_per_K": 0.0189286230328,
+    "kappa0_100mK_pW_per_K": 0.0946431151639,
+    "sigma_max_pairwise_5sigma": 0.1,
+    "sigma_max_midpoint_5sigma": 0.05,
+    "banerjee_2018_drift_frac_of_0p5": 0.44,
+    "sigma_xy_plus_e_star_classes": 4,
+    "sigma_xy_plus_e_star_plus_kappa_unique": true,
+    "sigma_xy_plus_e_star_plus_FP_unique": false
+  },
+  "thermal_budget": {
+    "kappa0_W_per_K2": "9.464311516386639924963540e-13",
+    "e2_over_h_S": "3.874045864931825323340412e-5",
+    "h_over_e2_Ohm": "25812.80745930450666004552",
+    "Lorenz_L0_V2_per_K2": "2.443004509073666056725313e-8",
+    "temperature_table": [
+      {
+        "T_mK": 10,
+        "kappa0_T_pW_per_K": 0.00946431151639,
+        "kB_T_meV": 0.000861733326215,
+        "kB_T_K": 0.01
+      },
+      {
+        "T_mK": 12,
+        "kappa0_T_pW_per_K": 0.0113571738197,
+        "kB_T_meV": 0.00103407999146,
+        "kB_T_K": 0.012
+      },
+      {
+        "T_mK": 15,
+        "kappa0_T_pW_per_K": 0.0141964672746,
+        "kB_T_meV": 0.00129259998932,
+        "kB_T_K": 0.015
+      },
+      {
+        "T_mK": 18,
+        "kappa0_T_pW_per_K": 0.0170357607295,
+        "kB_T_meV": 0.00155111998719,
+        "kB_T_K": 0.018
+      },
+      {
+        "T_mK": 20,
+        "kappa0_T_pW_per_K": 0.0189286230328,
+        "kB_T_meV": 0.00172346665243,
+        "kB_T_K": 0.02
+      },
+      {
+        "T_mK": 50,
+        "kappa0_T_pW_per_K": 0.0473215575819,
+        "kB_T_meV": 0.00430866663107,
+        "kB_T_K": 0.05
+      },
+      {
+        "T_mK": 100,
+        "kappa0_T_pW_per_K": 0.0946431151639,
+        "kB_T_meV": 0.00861733326215,
+        "kB_T_K": 0.1
+      },
+      {
+        "T_mK": 200,
+        "kappa0_T_pW_per_K": 0.189286230328,
+        "kB_T_meV": 0.0172346665243,
+        "kB_T_K": 0.2
+      },
+      {
+        "T_mK": 500,
+        "kappa0_T_pW_per_K": 0.473215575819,
+        "kB_T_meV": 0.0430866663107,
+        "kB_T_K": 0.5
+      }
+    ],
+    "gap_activation_table": [
+      {
+        "source": "Chen 2405.08386v5 (1.8 deg, Ns=32, eps=1)",
+        "Delta_meV": 0.87,
+        "Delta_over_kB_K": 10.09593077,
+        "exp_minus_Delta_over_2kBT_20mK": "2.426e-110",
+        "exp_minus_Delta_over_2kBT_100mK": "1.194e-22"
+      },
+      {
+        "source": "Chen 2405.08386v5 (1.8 deg, Ns=32, eps=2)",
+        "Delta_meV": 0.25,
+        "Delta_over_kB_K": 2.90112953,
+        "exp_minus_Delta_over_2kBT_20mK": "3.172e-32",
+        "exp_minus_Delta_over_2kBT_100mK": "5.015e-07"
+      },
+      {
+        "source": "Chen 2405.08386v5 naive 1/eps scaled to hBN (eps=5)",
+        "Delta_meV": 0.174,
+        "Delta_over_kB_K": 2.019186153,
+        "exp_minus_Delta_over_2kBT_20mK": "1.194e-22",
+        "exp_minus_Delta_over_2kBT_100mK": "4.125e-05"
+      },
+      {
+        "source": "Wang 2404.05697v2 (2.00 deg, 4x6, eps=5, d=300 A)",
+        "Delta_meV": 0.41,
+        "Delta_over_kB_K": 4.75785243,
+        "exp_minus_Delta_over_2kBT_20mK": "2.199e-52",
+        "exp_minus_Delta_over_2kBT_100mK": "4.661e-11"
+      },
+      {
+        "source": "Wang 2404.05697v2 (2.14 deg, 4x6, eps=5, d=300 A)",
+        "Delta_meV": 0.11,
+        "Delta_over_kB_K": 1.276496993,
+        "exp_minus_Delta_over_2kBT_20mK": "1.382e-14",
+        "exp_minus_Delta_over_2kBT_100mK": "1.691e-03"
+      }
+    ]
+  },
+  "hypothesis_testing": {
+    "delta_c_adjacent": 0.5,
+    "sigma_max_pairwise_3sigma": 0.166667,
+    "sigma_max_pairwise_5sigma": 0.1,
+    "sigma_max_midpoint_3sigma": 0.083333,
+    "sigma_max_midpoint_5sigma": 0.05,
+    "banerjee_2018_T_drift_18mK_to_12mK_kappa0": 0.22,
+    "banerjee_drift_fraction_of_0p5_gap": 0.44,
+    "note": "In Banerjee et al. (1710.00492), thermal drift 2.54 -> 2.76 kappa_0 spans 44% of the 0.5 kappa_0 spacing between adjacent Kitaev states, proving thermal-equilibration control is as critical as statistical precision.",
+    "precision_table": [
+      {
+        "sigma_kappa_over_kappa0": 0.25,
+        "z_sep_adjacent_0p5": 2.0,
+        "z_sep_same_parity_1p0": 4.0,
+        "z_to_midpoint_0p25": 1.0,
+        "P_misclassify_one_neighbor": "1.5866e-01",
+        "P_misclassify_interior_two_neighbors": "3.1731e-01",
+        "Gaussian_5sigma_pairwise_0p5": false,
+        "Gaussian_5sigma_midpoint_0p25": false
+      },
+      {
+        "sigma_kappa_over_kappa0": 0.2,
+        "z_sep_adjacent_0p5": 2.5,
+        "z_sep_same_parity_1p0": 5.0,
+        "z_to_midpoint_0p25": 1.25,
+        "P_misclassify_one_neighbor": "1.0565e-01",
+        "P_misclassify_interior_two_neighbors": "2.1130e-01",
+        "Gaussian_5sigma_pairwise_0p5": false,
+        "Gaussian_5sigma_midpoint_0p25": false
+      },
+      {
+        "sigma_kappa_over_kappa0": 0.15,
+        "z_sep_adjacent_0p5": 3.333,
+        "z_sep_same_parity_1p0": 6.667,
+        "z_to_midpoint_0p25": 1.667,
+        "P_misclassify_one_neighbor": "4.7790e-02",
+        "P_misclassify_interior_two_neighbors": "9.5581e-02",
+        "Gaussian_5sigma_pairwise_0p5": false,
+        "Gaussian_5sigma_midpoint_0p25": false
+      },
+      {
+        "sigma_kappa_over_kappa0": 0.1,
+        "z_sep_adjacent_0p5": 5.0,
+        "z_sep_same_parity_1p0": 10.0,
+        "z_to_midpoint_0p25": 2.5,
+        "P_misclassify_one_neighbor": "6.2097e-03",
+        "P_misclassify_interior_two_neighbors": "1.2419e-02",
+        "Gaussian_5sigma_pairwise_0p5": true,
+        "Gaussian_5sigma_midpoint_0p25": false
+      },
+      {
+        "sigma_kappa_over_kappa0": 0.08,
+        "z_sep_adjacent_0p5": 6.25,
+        "z_sep_same_parity_1p0": 12.5,
+        "z_to_midpoint_0p25": 3.125,
+        "P_misclassify_one_neighbor": "8.8903e-04",
+        "P_misclassify_interior_two_neighbors": "1.7781e-03",
+        "Gaussian_5sigma_pairwise_0p5": true,
+        "Gaussian_5sigma_midpoint_0p25": false
+      },
+      {
+        "sigma_kappa_over_kappa0": 0.05,
+        "z_sep_adjacent_0p5": 10.0,
+        "z_sep_same_parity_1p0": 20.0,
+        "z_to_midpoint_0p25": 5.0,
+        "P_misclassify_one_neighbor": "2.8665e-07",
+        "P_misclassify_interior_two_neighbors": "5.7330e-07",
+        "Gaussian_5sigma_pairwise_0p5": true,
+        "Gaussian_5sigma_midpoint_0p25": true
+      },
+      {
+        "sigma_kappa_over_kappa0": 0.03,
+        "z_sep_adjacent_0p5": 16.667,
+        "z_sep_same_parity_1p0": 33.333,
+        "z_to_midpoint_0p25": 8.333,
+        "P_misclassify_one_neighbor": "3.9299e-17",
+        "P_misclassify_interior_two_neighbors": "7.8597e-17",
+        "Gaussian_5sigma_pairwise_0p5": true,
+        "Gaussian_5sigma_midpoint_0p25": true
+      },
+      {
+        "sigma_kappa_over_kappa0": 0.02,
+        "z_sep_adjacent_0p5": 25.0,
+        "z_sep_same_parity_1p0": 50.0,
+        "z_to_midpoint_0p25": 12.5,
+        "P_misclassify_one_neighbor": "3.7326e-36",
+        "P_misclassify_interior_two_neighbors": "7.4651e-36",
+        "Gaussian_5sigma_pairwise_0p5": true,
+        "Gaussian_5sigma_midpoint_0p25": true
+      }
+    ]
+  },
+  "probe_identifiability": {
+    "states_count": 11,
+    "probe_progression": [
+      {
+        "probe_set": "sigma_xy only",
+        "equivalence_classes": 4,
+        "total_states": 11,
+        "uniquely_identifies_all": false,
+        "unresolved_groups": [
+          [
+            "Pf (unrecon)",
+            "PH-Pf",
+            "aPf",
+            "SU(2)_2 (n=+3)",
+            "U(1)_8 (n=0)",
+            "Halperin (3,3,1)",
+            "Halperin (1,1,3)",
+            "anti-(3,3,1)"
+          ]
+        ]
+      },
+      {
+        "probe_set": "sigma_xy + e*/e",
+        "equivalence_classes": 4,
+        "total_states": 11,
+        "uniquely_identifies_all": false,
+        "unresolved_groups": [
+          [
+            "Pf (unrecon)",
+            "PH-Pf",
+            "aPf",
+            "SU(2)_2 (n=+3)",
+            "U(1)_8 (n=0)",
+            "Halperin (3,3,1)",
+            "Halperin (1,1,3)",
+            "anti-(3,3,1)"
+          ]
+        ]
+      },
+      {
+        "probe_set": "sigma_xy + e*/e + kappa_xy (eq, 0.05 acc)",
+        "equivalence_classes": 11,
+        "total_states": 11,
+        "uniquely_identifies_all": true,
+        "unresolved_groups": []
+      },
+      {
+        "probe_set": "sigma_xy + e*/e + Fabry-Perot odd/even",
+        "equivalence_classes": 5,
+        "total_states": 11,
+        "uniquely_identifies_all": false,
+        "unresolved_groups": [
+          [
+            "Pf (unrecon)",
+            "PH-Pf",
+            "aPf",
+            "SU(2)_2 (n=+3)"
+          ],
+          [
+            "U(1)_8 (n=0)",
+            "Halperin (3,3,1)",
+            "Halperin (1,1,3)",
+            "anti-(3,3,1)"
+          ]
+        ]
+      },
+      {
+        "probe_set": "sigma_xy + e*/e + kappa_xy + FP",
+        "equivalence_classes": 11,
+        "total_states": 11,
+        "uniquely_identifies_all": true,
+        "unresolved_groups": []
+      },
+      {
+        "probe_set": "sigma_xy + e*/e + kappa_xy + FP + QPC G(T)",
+        "equivalence_classes": 11,
+        "total_states": 11,
+        "uniquely_identifies_all": true,
+        "unresolved_groups": []
+      }
+    ]
+  }
+}
