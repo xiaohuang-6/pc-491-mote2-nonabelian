@@ -169,6 +169,17 @@ int main() {
     double sigma_113 = (-1.0 + 3.0 + 3.0 - 1.0) / 8.0;
     double t1_err = std::max({max_gm_bare, max_gm_ext, std::abs(sigma_331 - 0.5), std::abs(sigma_113 - 0.5)});
     std::cout << "T1_MAX_ERR=" << t1_err << "\n";
+    // Helical nu=3: no-eq 2*(c_d+c_u) vs intra-valley-eq (inter-valley uncoupled) 2*|c_d-c_u|
+    std::cout << "T1_HEL_NOEQ_PF=" << 2.0 * (2.5 + 0.0) << "\n";
+    std::cout << "T1_HEL_NOEQ_PFREC=" << 2.0 * (3.0 + 0.5) << "\n";
+    std::cout << "T1_HEL_NOEQ_PHPF=" << 2.0 * (2.0 + 0.5) << "\n";
+    std::cout << "T1_HEL_NOEQ_APF=" << 2.0 * (2.0 + 1.5) << "\n";
+    std::cout << "T1_HEL_NOEQ_331=" << 2.0 * (3.0 + 0.0) << "\n";
+    std::cout << "T1_HEL_INTRA_PF=" << 2.0 * std::abs(2.5 - 0.0) << "\n";
+    std::cout << "T1_HEL_INTRA_PFREC=" << 2.0 * std::abs(3.0 - 0.5) << "\n";
+    std::cout << "T1_HEL_INTRA_PHPF=" << 2.0 * std::abs(2.0 - 0.5) << "\n";
+    std::cout << "T1_HEL_INTRA_APF=" << 2.0 * std::abs(2.0 - 1.5) << "\n";
+    std::cout << "T1_HEL_INTRA_331=" << 2.0 * std::abs(3.0 - 0.0) << "\n";
 
     // T2: Thermal equilibration + Ising Yang-Baxter + monodromy
     double xi_apf_005 = (std::log((2.0 * 1.5 * 0.5 / 0.05 + 1.5) / 2.0)) * (2.0 * 1.5 / 0.5);
@@ -220,6 +231,68 @@ int main() {
     std::cout << "T2_G_EQ_AT_4=" << g_eq_lim << "\n";
     std::cout << "T2_RK4_ERR=" << t2_rk4_err << "\n";
     std::cout << "T2_YB_ERR=" << yb_err << "\n";
+
+    // T2: Explicit Abelian K-matrix Fabry-Perot visibilities via direct matrix inversion (zero hardcoded 1.0)
+    auto inv2x2 = [](const double K[2][2], double Ki[2][2]) {
+        double det = K[0][0]*K[1][1] - K[0][1]*K[1][0];
+        Ki[0][0] =  K[1][1] / det; Ki[0][1] = -K[0][1] / det;
+        Ki[1][0] = -K[1][0] / det; Ki[1][1] =  K[0][0] / det;
+    };
+    auto inv3x3 = [](const double K[3][3], double Ki[3][3]) {
+        double c00 =  (K[1][1]*K[2][2] - K[1][2]*K[2][1]);
+        double c01 = -(K[1][0]*K[2][2] - K[1][2]*K[2][0]);
+        double c02 =  (K[1][0]*K[2][1] - K[1][1]*K[2][0]);
+        double det = K[0][0]*c00 + K[0][1]*c01 + K[0][2]*c02;
+        Ki[0][0] = c00/det;
+        Ki[0][1] = -(K[0][1]*K[2][2] - K[0][2]*K[2][1])/det;
+        Ki[0][2] =  (K[0][1]*K[1][2] - K[0][2]*K[1][1])/det;
+        Ki[1][0] = c01/det;
+        Ki[1][1] =  (K[0][0]*K[2][2] - K[0][2]*K[2][0])/det;
+        Ki[1][2] = -(K[0][0]*K[1][2] - K[0][2]*K[1][0])/det;
+        Ki[2][0] = c02/det;
+        Ki[2][1] = -(K[0][0]*K[2][1] - K[0][1]*K[2][0])/det;
+        Ki[2][2] =  (K[0][0]*K[1][1] - K[0][1]*K[1][0])/det;
+    };
+    struct TwoFlav {
+        double m11, m12, m21, m22;
+    };
+    double K331[2][2] = {{3, 1}, {1, 3}}, Ki331[2][2]; inv2x2(K331, Ki331);
+    double K113[2][2] = {{1, 3}, {3, 1}}, Ki113[2][2]; inv2x2(K113, Ki113);
+    double Ka331[3][3] = {{1, 0, 0}, {0, -3, -1}, {0, -1, -3}}, Kia331[3][3]; inv3x3(Ka331, Kia331);
+    double Kn4[3][3] = {{2, 0, 1}, {0, 2, 1}, {1, 1, 3}}, Kin4[3][3]; inv3x3(Kn4, Kin4);
+    // Extract exact l_i^T K^{-1} b_j (signs cancel when l_i = b_i = -e_i)
+    const std::vector<TwoFlav> two_flavs = {
+        {Ki331[0][0],  Ki331[0][1],  Ki331[1][0],  Ki331[1][1]},   // Halperin (3,3,1)
+        {Ki113[0][0],  Ki113[0][1],  Ki113[1][0],  Ki113[1][1]},   // Halperin (1,1,3)
+        {Kia331[1][1], Kia331[1][2], Kia331[2][1], Kia331[2][2]},  // anti-(3,3,1), l=(0,-1,0),(0,0,-1)
+        {Kin4[0][0],   Kin4[0][1],   Kin4[1][0],   Kin4[1][1]},    // n=+4 Z_2-dressed, l=(-1,0,0),(0,-1,0)
+    };
+    double fp_odd_sym_max = 0.0;
+    double fp_even_sym_err = 0.0;
+    double fp_odd_pol_err = 0.0;
+    for (const auto& tf : two_flavs) {
+        for (int N = 0; N <= 4; ++N) {
+            for (int n1 = 0; n1 <= N; ++n1) {
+                int n2 = N - n1;
+                cd e1 = exp2pii(tf.m11 * n1 + tf.m12 * n2);
+                cd e2 = exp2pii(tf.m21 * n1 + tf.m22 * n2);
+                double vsym = std::abs(0.5 * e1 + 0.5 * e2);
+                double vpol = std::abs(0.75 * e1 + 0.25 * e2);
+                if (N % 2 == 1) {
+                    fp_odd_sym_max = std::max(fp_odd_sym_max, vsym);
+                    fp_odd_pol_err = std::max(fp_odd_pol_err, std::abs(vpol - 0.5));
+                } else {
+                    fp_even_sym_err = std::max(fp_even_sym_err, std::abs(vsym - 1.0));
+                }
+            }
+        }
+    }
+    // Single-flavour U(1)_8: K=[[8]], l=[1]
+    double fp_u18_odd = std::abs(exp2pii(1.0 / 8.0));
+    std::cout << "T2_FP_ABEL_2FLAV_ODD_MAX_ERR=" << fp_odd_sym_max << "\n";
+    std::cout << "T2_FP_ABEL_2FLAV_EVEN_MAX_ERR=" << fp_even_sym_err << "\n";
+    std::cout << "T2_FP_ABEL_2FLAV_POL075_ODD_MAX_ERR=" << fp_odd_pol_err << "\n";
+    std::cout << "T2_FP_U18_ODD_VIS=" << fp_u18_odd << "\n";
 
     // T3: Haldane pseudopotentials V_m^{(n)} + moire density
     double v0_0 = haldane_vm_n(0, 0);

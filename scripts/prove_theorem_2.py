@@ -199,65 +199,268 @@ def evaluate_edge_profiles():
     return profiles, max_rk4_err
 
 
+def _acb_exp_i_pi_rat(r_over_pi):
+    """Exact 80-dps Arb exp(i * pi * r_over_pi) from sympy Rational."""
+    r = sp.Rational(r_over_pi)
+    ang = flint.arb.pi() * flint.arb(int(r.p)) / flint.arb(int(r.q))
+    return flint.acb(ang.cos(), ang.sin())
+
+
 def verify_fabry_perot_interferometry():
-    """Exact Fabry-Perot even-odd visibility collapse for Ising non-Abelian anyons
-    vs unit visibility for all Abelian K-matrix competitors.
+    """Explicitly compute lowest-order Fabry-Perot visibilities (SymPy + 80-dps Arb)
+    for Ising non-Abelian candidates AND all Abelian K-matrix competitors.
+
+    Key result (Stern, Rosenow, Ilan, and Halperin, arXiv:0912.4394v2 /
+    Phys. Rev. B 82, 085321 (2010), Sec. II Eqs. (1)-(2), p. 3, and
+    Sec. III Eqs. (4)-(5), p. 4):
+      - With symmetric flavours and an unpolarized interfering current
+        (p_1 = p_2 = 1/2), every two-flavour Abelian candidate -- Halperin
+        (3,3,1), Halperin (1,1,3) (GL(2,Z)-equivalent to anti-U(1)_8),
+        anti-(3,3,1), and the n=+4 Z_2-dressed Abelian state -- has phase
+        difference 2*pi*(l_1 - l_2)^T K^{-1} n = +-pi*(n_1 - n_2) = pi*N_qp
+        (mod 2*pi), yielding ZERO lowest-order visibility for odd N_qp
+        (identical to Ising states!) and unit visibility with pi-shifted
+        branches for even N_qp.
+      - Single-flavour strong-pairing U(1)_8 (K=[[8]], t=[2]) has only ONE
+        minimal Q=+1/4 anyon class (l=[1], h=1/16) and retains |V|=1 for all
+        N_qp regardless of polarization.
+      - Lifting the odd-N_qp cancellation in the two-flavour Abelian states
+        requires explicit flavour-symmetry breaking: at fixed bulk n,
+        unequal interfering weights p_1 != p_2 give |V_odd| = |p_1 - p_2| > 0;
+        averaged over bulk N_qp = 1 populations (q_1, q_2), |<V_1>| =
+        |(p_1 - p_2)(q_1 - q_2)|. In Ising states, equal weights (1/2, 1/2)
+        are topologically fixed by sigma x sigma = 1 + psi (d_1 = d_psi = 1).
     """
-    # In Ising_n, braiding (sigma, 1) around N_sigma localized (sigma, 1) anyons:
-    # Monodromy operator on fusion space V_{sigma^{N_sigma}} with fixed total parity:
-    # Use exact R-symbols R_{ss}^1 = kappa*exp(-i*pi*n/8), R_{ss}^psi = kappa*exp(3i*pi*n/8).
-    # For N_sigma = 1: probe encircles 1 sigma -> total charge sigma, fuse probe+bulk into {1, psi}.
-    # Exact monodromy trace weighted by d_c / (d_a * d_b):
-    # M_{ab} = (1/(d_a d_b)) * sum_c N_{ab}^c d_c * exp(2*pi*i*(h_c - h_a - h_b)).
     ising_out = {}
     for label, n_s in [("Pf", 1), ("PH-Pf", -1), ("aPf", -3), ("SU(2)_2", 3)]:
         h_s = sp.Rational(n_s, 16)
         h_e4 = sp.Rational(n_s + 1, 16)
-        # Single-anyon monodromy M_{(sigma,1),(sigma,1)} = (1/2) * (1*exp(-2pi i h_s) + 1*exp(pi i - 2pi i h_s)) * exp(2pi i * 2/16)
+        # Single-anyon Ising monodromy terms: 1 and psi fusion channels
         m_1 = sp.exp(2 * sp.I * sp.pi * (0 - 2 * h_s))
         m_psi = sp.exp(2 * sp.I * sp.pi * (sp.Rational(1, 2) - 2 * h_s))
-        charge_phase = sp.exp(2 * sp.I * sp.pi * sp.Rational(1, 8))  # U(1)_8: 2*1*1/8 = 1/4 -> exp(i*pi/4)?
-        # Wait: exact U(1)_8 mutual braiding phase of a_1 with a_1 is exp(2*pi*i * (4/16 - 1/16 - 1/16)) = exp(i*pi/4)!
-        assert abs(complex((m_1 + m_psi).evalf(50))) < 1e-45
-        # Verify N_sigma = 2 (two bulk sigma in fusion channel c = 1 or psi):
-        # Monodromy of probe sigma around composite (sigma x sigma -> 1) is +1, around (psi) is -1!
-        vis_odd_exact = float(abs(complex(((m_1 + m_psi) / 2).evalf(50))))
-        # Even N_sigma = 2 in channel 1: +1 * charge_phase^2; in channel psi: -1 * charge_phase^2
-        vis_even_1 = 1.0
-        vis_even_psi = 1.0
+        assert sp.simplify(m_1 + m_psi) == 0
+        m1_arb = _acb_exp_i_pi_rat(2 * (0 - 2 * h_s))
+        mpsi_arb = _acb_exp_i_pi_rat(2 * (sp.Rational(1, 2) - 2 * h_s))
+        vis_odd_arb = float(abs((m1_arb + mpsi_arb) / 2).str(12, radius=False))
+        assert vis_odd_arb < 1e-75
+        # Even N_sigma = 2: probe (sigma, a_1) encircles fused charge-e/2 anyon (c, a_2)
+        # U(1)_8 mutual phase for q_probe=1, q_bulk=2 is exp(2*pi*i * (2*1*2)/16) = exp(i*pi/2).
+        # Neutral monodromy: M_{sigma, 1} = +1, M_{sigma, psi} = -1.
+        ev_1_arb = _acb_exp_i_pi_rat(sp.Rational(1, 2))
+        ev_psi_arb = _acb_exp_i_pi_rat(sp.Rational(1, 2)) * (-1)
+        vis_even_1 = float(abs(ev_1_arb).str(12, radius=False))
+        vis_even_psi = float(abs(ev_psi_arb).str(12, radius=False))
+        assert abs(vis_even_1 - 1.0) < 1e-15 and abs(vis_even_psi - 1.0) < 1e-15
         ising_out[label] = {
             "n_signed": n_s,
             "h_e_over_4": str(h_e4 % 1),
             "charge_braid_step_over_pi": "1/4",
-            "monodromy_N_odd_visibility": vis_odd_exact,
+            "monodromy_N_odd_visibility": vis_odd_arb,
             "monodromy_N_even_ch1_phase_over_pi": "1/2",
             "monodromy_N_even_chpsi_phase_over_pi": "3/2",
             "monodromy_N_even_visibility": vis_even_1,
-            "parity_visibility_ratio_odd_over_even": vis_odd_exact / vis_even_1,
-            "note": "Exact visibility collapse |V(N_sigma odd)| = 0 from m_1 + m_psi = 0.",
+            "monodromy_N_odd_visibility_flavour_broken": vis_odd_arb,
+            "topologically_protected_equal_weights": True,
+            "parity_visibility_ratio_odd_over_even": vis_odd_arb / vis_even_1,
+            "note": "Exact visibility collapse |V(N_sigma odd)| = 0 from m_1 + m_psi = 0; equal weights (1/2, 1/2) are topologically fixed by sigma x sigma = 1 + psi (robust to local flavour perturbations).",
         }
 
-    # Abelian competitors: exact mutual braiding M_{a,a} = exp(2*pi*i * l^T K^{-1} l)
+    # Verify GL(2,Z) congruence between Halperin (1,1,3) and anti-U(1)_8 = diag(1, -8)
+    W_113 = sp.Matrix([[1, 3], [0, -1]])
+    assert abs(int(W_113.det())) == 1
+    assert W_113.T * sp.Matrix([[1, 3], [3, 1]]) * W_113 == sp.Matrix([[1, 0], [0, -8]])
+    assert W_113.T * sp.Matrix([1, 1]) == sp.Matrix([1, 2])
+
+    # Explicit K-matrix visibility computation (NO hardcoded 1.0!)
+    # Format: (name, K, t, probe_l_vectors, bulk_basis_vectors, note)
+    # Note: bulk_basis_vectors encode +e/4 quasiparticles of each flavour.
+    abelian_specs = [
+        (
+            "U(1)_8 (n=0)",
+            [[8]],
+            [2],
+            [[1]],
+            [[1]],
+            "Single minimal Q=+1/4 anyon class (l=[1], h=1/16); no degenerate partner flavour exists (l=[-3] has Q=-3/4, h=9/16), so |V|=1 for both even and odd N_qp regardless of polarization.",
+        ),
+        (
+            "Halperin (3,3,1) (n=+2)",
+            [[3, 1], [1, 3]],
+            [1, 1],
+            [[1, 0], [0, 1]],
+            [[1, 0], [0, 1]],
+            "Two symmetric Q=+1/4 flavours (h=3/16); 2*pi*(l_1-l_2)^T K^{-1} n = pi*(n_1-n_2). Exact |V_odd|=0 at p_1=p_2=1/2 (Stern et al. arXiv:0912.4394v2 Sec. II Eqs. (1)-(2)); lifted to |p_1-p_2| at fixed bulk n when flavour symmetry is broken.",
+        ),
+        (
+            "Halperin (1,1,3) (n=-2)",
+            [[1, 3], [3, 1]],
+            [1, 1],
+            [[1, 0], [0, 1]],
+            [[1, 0], [0, 1]],
+            "Two symmetric Q=+1/4 flavours (h=15/16; GL(2,Z)-congruent to anti-U(1)_8 diag(1,-8)); 2*pi*(l_1-l_2)^T K^{-1} n = -pi*(n_1-n_2). Exact |V_odd|=0 at p_1=p_2=1/2; lifted to |p_1-p_2| when flavour symmetry is broken.",
+        ),
+        (
+            "anti-(3,3,1) [1+bar(331)] (n=-4)",
+            [[1, 0, 0], [0, -3, -1], [0, -1, -3]],
+            [1, 1, 1],
+            [[0, -1, 0], [0, 0, -1]],
+            [[0, -1, 0], [0, 0, -1]],
+            "Two symmetric Q=+1/4 flavours in the upstream bar(331) sector (h=13/16; integer mode (1,0,0) braids trivially); 2*pi*(l_1-l_2)^T K^{-1} n = pi*(n_1-n_2). Exact |V_odd|=0 at p_1=p_2=1/2; lifted to |p_1-p_2| under flavour-symmetry breaking (note: upstream edge modes).",
+        ),
+        (
+            "Z_2-dressed Abelian (n=+4)",
+            [[2, 0, 1], [0, 2, 1], [1, 1, 3]],
+            [0, 0, 1],
+            [[-1, 0, 0], [0, -1, 0]],
+            [[-1, 0, 0], [0, -1, 0]],
+            "Two symmetric Q=+1/4 flavours (h=5/16); 2*pi*(l_1-l_2)^T K^{-1} n = pi*(n_1-n_2) (third component carries Q=e/2 with zero phase difference). Exact |V_odd|=0 at p_1=p_2=1/2; lifted to |p_1-p_2| under flavour-symmetry breaking.",
+        ),
+    ]
+
     abelian_out = []
-    for name, K_list, l_list in [
-        ("U(1)_8 (n=0)", [[8]], [1]),
-        ("Halperin (3,3,1) (n=+2)", [[3, 1], [1, 3]], [1, 0]),
-        ("Halperin (1,1,3) (n=-2)", [[1, 3], [3, 1]], [1, 0]),
-        ("anti-(3,3,1) (n=-4)", [[1, 0, 0], [0, -3, -1], [0, -1, -3]], [0, 1, 0]),
-    ]:
+    for name, K_list, t_list, probes, bulk_basis, note in abelian_specs:
         K = sp.Matrix(K_list)
-        l = sp.Matrix(l_list)
-        theta_over_2pi = sp.Rational((l.T * K.inv() * l)[0]) % 1
+        t = sp.Matrix(t_list)
+        Kinv = K.inv()
+        k_flav = len(probes)
+        probe_vecs = [sp.Matrix(p) for p in probes]
+        bulk_vecs = [sp.Matrix(b) for b in bulk_basis]
+
+        # Verify every probe & bulk vector has exact charge Q = +1/4 and identical spin h mod 1
+        h_set = set()
+        for lv in probe_vecs:
+            q_val = sp.Rational((t.T * Kinv * lv)[0])
+            h_val = sp.Rational((lv.T * Kinv * lv)[0]) / 2
+            assert q_val == sp.Rational(1, 4), f"Bad Q for {name}: {q_val}"
+            h_set.add(h_val % 1)
+        assert len(h_set) == 1
+        h_mod1 = next(iter(h_set))
+
+        self_braid_2pi = sp.Rational((probe_vecs[0].T * Kinv * bulk_vecs[0])[0]) % 1
+        cross_braid_2pi = (
+            sp.Rational((probe_vecs[1].T * Kinv * bulk_vecs[0])[0]) % 1
+            if k_flav == 2
+            else None
+        )
+        phase_diff_vec = (
+            [str(2 * sp.Rational(x)) for x in (probe_vecs[0] - probe_vecs[1]).T * Kinv]
+            if k_flav == 2
+            else None
+        )
+
+        def eval_vis_arb(n_tuple, weights):
+            """Compute |sum_j p_j exp(2*pi*i * l_j^T K^{-1} n)| in 80-dps Arb."""
+            n_vec = sum((n_tuple[c] * bulk_vecs[c] for c in range(k_flav)), sp.zeros(K.shape[0], 1))
+            amp = flint.acb(0, 0)
+            for p_j, lv in zip(weights, probe_vecs):
+                th_over_pi = 2 * sp.Rational((lv.T * Kinv * n_vec)[0])
+                amp += flint.arb(int(p_j.p)) / flint.arb(int(p_j.q)) * _acb_exp_i_pi_rat(th_over_pi)
+            return float(abs(amp).str(14, radius=False)), amp
+
+        # Sweep all bulk occupations with N_qp = sum n_c in {0, 1, 2, 3, 4}
+        sym_weights = [sp.Rational(1, k_flav)] * k_flav
+        pol075_weights = [sp.Rational(3, 4), sp.Rational(1, 4)] if k_flav == 2 else [sp.Integer(1)]
+        pol100_weights = [sp.Integer(1), sp.Integer(0)] if k_flav == 2 else [sp.Integer(1)]
+
+        odd_sym_vals, even_sym_vals = [], []
+        odd_p075_vals, odd_p100_vals = [], []
+        n2_phases_over_pi = set()
+
+        for N_qp in range(5):
+            if k_flav == 1:
+                tuples = [(N_qp,)]
+            else:
+                tuples = [(n1, N_qp - n1) for n1 in range(N_qp + 1)]
+            for nt in tuples:
+                v_sym, amp_sym = eval_vis_arb(nt, sym_weights)
+                v_075, _ = eval_vis_arb(nt, pol075_weights)
+                v_100, _ = eval_vis_arb(nt, pol100_weights)
+                # Exact SymPy check for odd/even visibility at symmetric weights
+                if k_flav == 2:
+                    n_vec = nt[0] * bulk_vecs[0] + nt[1] * bulk_vecs[1]
+                    dphi_over_pi = 2 * sp.Rational(((probe_vecs[0] - probe_vecs[1]).T * Kinv * n_vec)[0])
+                    exact_vis = abs(sp.simplify(sp.Rational(1, 2) * (1 + sp.exp(sp.I * sp.pi * dphi_over_pi))))
+                    expected_exact = sp.Integer(0) if (N_qp % 2 == 1) else sp.Integer(1)
+                    assert sp.simplify(exact_vis - expected_exact) == 0
+                    if N_qp == 2:
+                        phi0 = (2 * sp.Rational((probe_vecs[0].T * Kinv * n_vec)[0])) % 2
+                        n2_phases_over_pi.add(str(phi0))
+                if N_qp % 2 == 1:
+                    odd_sym_vals.append(v_sym)
+                    odd_p075_vals.append(v_075)
+                    odd_p100_vals.append(v_100)
+                else:
+                    even_sym_vals.append(v_sym)
+
+        vis_sym_odd = max(odd_sym_vals)
+        vis_sym_even = min(even_sym_vals)  # check all even values == 1
+        vis_p075_odd = max(odd_p075_vals)
+        vis_p100_odd = max(odd_p100_vals)
+
+        if k_flav == 2:
+            assert vis_sym_odd < 1e-75
+            assert max(abs(x - 1.0) for x in even_sym_vals) < 1e-75
+            assert max(abs(x - 0.5) for x in odd_p075_vals) < 1e-75
+            assert max(abs(x - 1.0) for x in odd_p100_vals) < 1e-75
+            # Verify N_qp = 1 bulk-averaged amplitude <(p1-p2)(q1-q2)> for q=(3/4, 1/4)
+            q_bias = [sp.Rational(3, 4), sp.Rational(1, 4)]
+            avg_amp = flint.acb(0, 0)
+            for q_j, nt in zip(q_bias, [(1, 0), (0, 1)]):
+                _, a_nt = eval_vis_arb(nt, pol075_weights)
+                avg_amp += (flint.arb(int(q_j.p)) / flint.arb(int(q_j.q))) * a_nt
+            bulk_avg_vis = float(abs(avg_amp).str(14, radius=False))
+            assert abs(bulk_avg_vis - 0.25) < 1e-75
+            # Symmetric bulk average (q=1/2,1/2) cancels even for polarized probe!
+            avg_amp_symq = flint.acb(0, 0)
+            for nt in [(1, 0), (0, 1)]:
+                _, a_nt = eval_vis_arb(nt, pol075_weights)
+                avg_amp_symq += flint.arb("0.5") * a_nt
+            bulk_avg_symq = float(abs(avg_amp_symq).str(14, radius=False))
+            assert bulk_avg_symq < 1e-75
+        else:
+            assert max(abs(x - 1.0) for x in odd_sym_vals) < 1e-75
+            assert max(abs(x - 1.0) for x in even_sym_vals) < 1e-75
+            bulk_avg_vis = 1.0
+            bulk_avg_symq = 1.0
+
         abelian_out.append({
             "name": name,
-            "mutual_braid_phase_over_2pi": str(theta_over_2pi),
-            "mutual_braid_phase_over_pi": str((2 * theta_over_2pi) % 2),
-            "monodromy_N_odd_visibility": 1.0,
-            "monodromy_N_even_visibility": 1.0,
-            "parity_visibility_ratio_odd_over_even": 1.0,
+            "num_minimal_q_1_4_flavours": k_flav,
+            "h_e_over_4_mod1": str(h_mod1),
+            "self_braid_phase_over_2pi": str(self_braid_2pi),
+            "self_braid_phase_over_pi": str((2 * self_braid_2pi) % 2),
+            "cross_braid_phase_over_pi": (str((2 * cross_braid_2pi) % 2) if cross_braid_2pi is not None else None),
+            "phase_diff_2pi_l1ml2_Kinv_over_pi": phase_diff_vec,
+            "N_eq_2_even_phases_over_pi": sorted(n2_phases_over_pi) if k_flav == 2 else ["1/2"],
+            "monodromy_N_odd_visibility_sym_unpol": vis_sym_odd,
+            "monodromy_N_even_visibility_sym_unpol": vis_sym_even,
+            "monodromy_N_odd_visibility_pol_eta_0p5": vis_p075_odd,
+            "monodromy_N_odd_visibility_pol_eta_1p0": vis_p100_odd,
+            "monodromy_N1_bulk_avg_p075_q075": bulk_avg_vis,
+            "monodromy_N1_bulk_avg_p075_q050": bulk_avg_symq,
+            "parity_visibility_ratio_sym_unpol": vis_sym_odd / vis_sym_even,
+            "exact_analytic_visibility_odd": "1" if k_flav == 1 else "|p_1 - p_2| (fixed bulk n); |(p_1 - p_2)*(q_1 - q_2)| (N=1 bulk average)",
+            "topologically_protected_equal_weights": False,
             "flux_period_Phi0_over_e_star": "4",
+            "note": note,
         })
-    return {"non_abelian_ising": ising_out, "abelian_competitors": abelian_out}
+
+    # Verify Stern-Rosenow-Ilan-Halperin general-k formula Eq. (5) I(n) = (k - 2 N_o)/k
+    srih_general_k = {}
+    for k_val in (2, 3, 4):
+        srih_general_k[f"k={k_val}"] = {
+            f"No={no}": str(sp.Rational(k_val - 2 * no, k_val)) for no in range(k_val + 1)
+        }
+    assert srih_general_k["k=2"]["No=1"] == "0"
+
+    return {
+        "reference": "Stern, Rosenow, Ilan, and Halperin, arXiv:0912.4394v2 / Phys. Rev. B 82, 085321 (2010), Sec. II Eqs. (1)-(2) (p. 3) and Sec. III Eqs. (4)-(5) (p. 4)",
+        "caveat": "Predictions for both non-Abelian and Abelian states assume no coupling between localized bulk quasiparticles and chiral neutral edge modes (arXiv:0912.4394v2 Sec. I p. 2).",
+        "non_abelian_ising": ising_out,
+        "abelian_competitors": abelian_out,
+        "anti_U1_8_GL2Z_equiv_to_113": {"W": [[int(x) for x in row] for row in W_113.tolist()], "det_W": int(W_113.det()), "verified": True},
+        "srih_general_k_amplitude_eq5": srih_general_k,
+    }
 
 
 def verify_qpc_scaling_and_shot_noise():
@@ -333,6 +536,9 @@ def main():
             "aPf_mimic_PH_Pf_at_xi": apf_row["mimic_thresholds_xi"]["PH_Pf_1.5"],
             "aPf_mimic_113_at_xi": apf_row["mimic_thresholds_xi"]["113_1.0"],
             "aPf_mimic_Pf_at_xi": apf_row["mimic_thresholds_xi"]["Pf_2.5"],
+            "fp_sym_unpol_odd_N_zero_abelian": [r["name"] for r in fp["abelian_competitors"] if r["monodromy_N_odd_visibility_sym_unpol"] < 1e-40],
+            "fp_sym_unpol_odd_N_nonzero_abelian": [r["name"] for r in fp["abelian_competitors"] if r["monodromy_N_odd_visibility_sym_unpol"] > 0.99],
+            "fp_two_flavour_pol_eta_0p5_odd_vis": max(r["monodromy_N_odd_visibility_pol_eta_0p5"] for r in fp["abelian_competitors"] if r["num_minimal_q_1_4_flavours"] == 2),
         },
         "thermal_equilibration_profiles": profiles,
         "fabry_perot_interferometry": fp,

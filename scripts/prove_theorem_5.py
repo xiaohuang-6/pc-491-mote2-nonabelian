@@ -143,53 +143,96 @@ def hypothesis_power_bounds():
 
 def probe_identifiability_matrix():
     """Exact equivalence-class partition of 11 candidate states at nu_h = 3/2
-    under progressive experimental probe sets.
+    under progressive experimental probe sets, explicitly contrasting:
+      (A) symmetric flavours & unpolarized interfering current (p_1 = p_2 = 1/2),
+          where Halperin (3,3,1), (1,1,3), and anti-(3,3,1) share the exact
+          same odd-N_qp Fabry-Perot visibility collapse |V_odd| = 0 as Ising
+          states (Stern et al. arXiv:0912.4394v2 Sec. II Eqs. (1)-(2)), leaving
+          7 topological orders degenerate; and
+      (B) explicit flavour-symmetry breaking (p_1 != p_2 at fixed bulk n, or
+          both p_1 != p_2 and q_1 != q_2 when bulk-averaged; assuming no
+          bulk-neutral-mode coupling), which lifts |V_odd| = |p_1 - p_2| > 0
+          for the two-flavour Abelian states while keeping Ising states at 0.
     """
-    # Tuple: (sigma_xy, e*/e, FP_odd_even_collapsed, kappa_xy_eq, G_tun_alpha)
+    # Tuple: (sigma_xy, e*/e, FP_sym_unpol_collapsed, FP_flavour_broken_collapsed, kappa_xy_eq, G_tun_alpha)
     states = [
-        ("Pf (unrecon)",       "3/2", "1/4", True,  "5/2", "-3/2"),
-        ("PH-Pf",              "3/2", "1/4", True,  "3/2", "-3/2"),
-        ("aPf",                "3/2", "1/4", True,  "1/2", "-1"),
-        ("SU(2)_2 (n=+3)",     "3/2", "1/4", True,  "7/2", "-1"),
-        ("U(1)_8 (n=0)",       "3/2", "1/4", False, "2",   "-7/4"),
-        ("Halperin (3,3,1)",   "3/2", "1/4", False, "3",   "-5/4"),
-        ("Halperin (1,1,3)",   "3/2", "1/4", False, "1",   "-1"),
-        ("anti-(3,3,1)",       "3/2", "1/4", False, "0",   "-1"),
-        ("CDW + C=1 band 1",   "1",   "1",   False, "1",   "0"),
-        ("AHC (C=1) + C=1",    "2",   "1",   False, "2",   "0"),
-        ("TR-pair nu=3 (hel)", "0",   "1/4", True,  "0",   "-3/2"),
+        ("Pf (unrecon)",       "3/2", "1/4", True,  True,  "5/2", "-3/2"),
+        ("PH-Pf",              "3/2", "1/4", True,  True,  "3/2", "-3/2"),
+        ("aPf",                "3/2", "1/4", True,  True,  "1/2", "-1"),
+        ("SU(2)_2 (n=+3)",     "3/2", "1/4", True,  True,  "7/2", "-1"),
+        ("U(1)_8 (n=0)",       "3/2", "1/4", False, False, "2",   "-7/4"),
+        ("Halperin (3,3,1)",   "3/2", "1/4", True,  False, "3",   "-5/4"),
+        ("Halperin (1,1,3)",   "3/2", "1/4", True,  False, "1",   "-1"),
+        ("anti-(3,3,1)",       "3/2", "1/4", True,  False, "0",   "-1"),
+        ("CDW + C=1 band 1",   "1",   "1",   False, False, "1",   "0"),
+        ("AHC (C=1) + C=1",    "2",   "1",   False, False, "2",   "0"),
+        ("TR-pair nu=3 (hel)", "0",   "1/4", True,  True,  "0",   "-3/2"),
     ]
-    probe_sets = [
+    ising_set = {"Pf (unrecon)", "PH-Pf", "aPf", "SU(2)_2 (n=+3)"}
+    abelian_32_set = {"U(1)_8 (n=0)", "Halperin (3,3,1)", "Halperin (1,1,3)", "anti-(3,3,1)"}
+
+    def partition_for(probe_sets):
+        out = []
+        for pname, idxs in probe_sets:
+            buckets = {}
+            for st in states:
+                name = st[0]
+                sig = tuple(st[1 + i] for i in idxs)
+                buckets.setdefault(sig, []).append(name)
+            unresolved = [v for v in buckets.values() if len(v) > 1]
+            is_unique = (len(unresolved) == 0)
+            # Does this probe set separate all 4 Ising states from all 4 Abelian nu_h=3/2 states?
+            separates_ising = all(
+                not (any(s in ising_set for s in grp) and any(s in abelian_32_set for s in grp))
+                for grp in buckets.values()
+            )
+            out.append({
+                "probe_set": pname,
+                "equivalence_classes": len(buckets),
+                "total_states": len(states),
+                "uniquely_identifies_all": is_unique,
+                "separates_ising_from_all_abelian": separates_ising,
+                "unresolved_groups": unresolved,
+            })
+        return out
+
+    # Indices into st[1:]: 0=sigma_xy, 1=e*/e, 2=FP_sym_unpol, 3=FP_flavour_broken, 4=kappa_xy_eq, 5=G_tun
+    prog_sym = partition_for([
         ("sigma_xy only", [0]),
         ("sigma_xy + e*/e", [0, 1]),
-        ("sigma_xy + e*/e + kappa_xy (eq, 0.05 acc)", [0, 1, 3]),
-        ("sigma_xy + e*/e + Fabry-Perot odd/even", [0, 1, 2]),
-        ("sigma_xy + e*/e + kappa_xy + FP", [0, 1, 2, 3]),
-        ("sigma_xy + e*/e + kappa_xy + FP + QPC G(T)", [0, 1, 2, 3, 4]),
-    ]
-    results = []
-    for pname, idxs in probe_sets:
-        buckets = {}
-        for st in states:
-            name = st[0]
-            sig = tuple(st[1 + i] for i in idxs)
-            buckets.setdefault(sig, []).append(name)
-        unresolved = [v for v in buckets.values() if len(v) > 1]
-        is_unique = (len(unresolved) == 0)
-        results.append({
-            "probe_set": pname,
-            "equivalence_classes": len(buckets),
-            "total_states": len(states),
-            "uniquely_identifies_all": is_unique,
-            "unresolved_groups": unresolved,
-        })
-    # Verify exact progression:
-    assert results[0]["equivalence_classes"] == 4
-    assert results[1]["equivalence_classes"] == 4
-    assert results[2]["uniquely_identifies_all"] is True
-    assert results[3]["uniquely_identifies_all"] is False
-    assert results[4]["uniquely_identifies_all"] is True
-    return {"states_count": len(states), "probe_progression": results}
+        ("sigma_xy + e*/e + kappa_xy (eq, 0.05 acc)", [0, 1, 4]),
+        ("sigma_xy + e*/e + Fabry-Perot (sym flavours, unpolarized)", [0, 1, 2]),
+        ("sigma_xy + e*/e + kappa_xy + FP (sym/unpol)", [0, 1, 2, 4]),
+        ("sigma_xy + e*/e + kappa_xy + FP (sym/unpol) + QPC G(T)", [0, 1, 2, 4, 5]),
+    ])
+    prog_broken = partition_for([
+        ("sigma_xy + e*/e + Fabry-Perot (flavour-symmetry broken, p_1!=p_2 fixed bulk)", [0, 1, 3]),
+        ("sigma_xy + e*/e + kappa_xy + FP (flavour-symmetry broken)", [0, 1, 3, 4]),
+        ("sigma_xy + e*/e + kappa_xy + FP (flavour-symmetry broken) + QPC G(T)", [0, 1, 3, 4, 5]),
+    ])
+
+    # Verify exact progressions
+    assert prog_sym[0]["equivalence_classes"] == 4
+    assert prog_sym[1]["equivalence_classes"] == 4
+    assert prog_sym[2]["uniquely_identifies_all"] is True
+    assert prog_sym[3]["equivalence_classes"] == 5
+    assert prog_sym[3]["uniquely_identifies_all"] is False
+    assert prog_sym[3]["separates_ising_from_all_abelian"] is False
+    assert len(prog_sym[3]["unresolved_groups"]) == 1 and len(prog_sym[3]["unresolved_groups"][0]) == 7
+    assert prog_sym[4]["uniquely_identifies_all"] is True
+
+    assert prog_broken[0]["equivalence_classes"] == 5
+    assert prog_broken[0]["uniquely_identifies_all"] is False
+    assert prog_broken[0]["separates_ising_from_all_abelian"] is True
+    assert prog_broken[1]["uniquely_identifies_all"] is True
+
+    return {
+        "states_count": len(states),
+        "fp_assumption_symmetric": "Symmetric flavours & unpolarized interfering current (p_1 = p_2 = 1/2): Halperin (3,3,1), (1,1,3), and anti-(3,3,1) (plus n=+4 Z_2-dressed Abelian outside this 11-state subset) all collapse to |V_odd|=0, so FP alone only separates U(1)_8 (n=0) and leaves 7 topological orders degenerate.",
+        "fp_assumption_flavour_symmetry_broken": "Explicit flavour-symmetry breaking (p_1 != p_2 at fixed bulk n, yielding |V_odd| = |p_1 - p_2| > 0; or both p_1 != p_2 and q_1 != q_2 when bulk-averaged, yielding |(p_1 - p_2)(q_1 - q_2)| > 0), assuming no coupling between localized bulk quasiparticles and chiral neutral modes (arXiv:0912.4394v2 Sec. I p. 2).",
+        "probe_progression": prog_sym,
+        "probe_progression_flavour_symmetry_broken": prog_broken,
+    }
 
 
 def main():
@@ -211,6 +254,9 @@ def main():
             "sigma_xy_plus_e_star_classes": ident["probe_progression"][1]["equivalence_classes"],
             "sigma_xy_plus_e_star_plus_kappa_unique": ident["probe_progression"][2]["uniquely_identifies_all"],
             "sigma_xy_plus_e_star_plus_FP_unique": ident["probe_progression"][3]["uniquely_identifies_all"],
+            "sigma_xy_plus_e_star_plus_FP_sym_unpol_separates_ising": ident["probe_progression"][3]["separates_ising_from_all_abelian"],
+            "sigma_xy_plus_e_star_plus_FP_sym_unpol_degenerate_group_size": len(ident["probe_progression"][3]["unresolved_groups"][0]),
+            "sigma_xy_plus_e_star_plus_FP_sym_broken_separates_ising": ident["probe_progression_flavour_symmetry_broken"][0]["separates_ising_from_all_abelian"],
         },
         "thermal_budget": budget,
         "hypothesis_testing": power,

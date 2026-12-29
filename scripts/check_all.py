@@ -9,7 +9,7 @@ Checks:
   5. Verifies zero hardcoded 'verified'/'confirmed' booleans in audit_literature.py.
   6. Compiles & runs zero-dependency ISO C++17 crosscheck.cpp (-Wall -Wextra -Werror)
      and verifies tight agreement against T1-T5.
-  7. Runs 28 adversarial tamper tests in isolated temporary copies (never modifying
+  7. Runs 31 adversarial tamper tests in isolated temporary copies (never modifying
      the live repo) covering T1-T5, crosscheck_out, audit_report, manifest.json,
      extra/missing files, hardcoded boolean injection, leak injection, and
      -O / PYTHONOPTIMIZE=1 refusal.
@@ -165,6 +165,19 @@ def verify_outputs(root: str) -> dict:
     assert apf_row["kappa_over_kappa0_mote2_3_2"] == "1/2"
     phpf_row = next(r for r in t1["kitaev_16fold_table"] if r["n_signed"] == -1)
     assert phpf_row["kappa_over_kappa0_mote2_3_2"] == "3/2"
+    hel_map = {r["state"]: r for r in t1["helical_nu3_tr_pair"]}
+    assert len(hel_map) == 5
+    for st_name, exp_noeq, exp_intra in [
+        ("Pf x bar(Pf)", "5", "5"),
+        ("Pf (reconstructed +1/2 Maj pair) x bar(Pf (reconstructed))", "7", "5"),
+        ("PH-Pf x bar(PH-Pf)", "5", "3"),
+        ("aPf x bar(aPf)", "7", "1"),
+        ("331 x bar(331)", "6", "6"),
+    ]:
+        hr = hel_map[st_name]
+        assert hr["edge_thermal_no_eq_all_modes_over_kappa0"] == exp_noeq
+        assert hr["edge_thermal_intravalley_eq_intervalley_uncoupled_over_kappa0"] == exp_intra
+        assert hr["edge_thermal_full_intervalley_eq_limit_over_kappa0"] == "0"
 
     # T2 checks
     assert t2["theorem"] == "T2" and t2["status"] == "PASS"
@@ -174,8 +187,21 @@ def verify_outputs(root: str) -> dict:
     assert float(t2["summary"]["max_rk4_bc_err"]) < 1e-8
     for lbl in ("Pf", "PH-Pf", "aPf", "SU(2)_2"):
         assert t2["fabry_perot_interferometry"]["non_abelian_ising"][lbl]["monodromy_N_odd_visibility"] < 1e-40
-    for row in t2["fabry_perot_interferometry"]["abelian_competitors"]:
-        assert abs(row["monodromy_N_odd_visibility"] - 1.0) < 1e-12
+    assert t2["fabry_perot_interferometry"]["anti_U1_8_GL2Z_equiv_to_113"]["verified"] is True
+    abel_rows = t2["fabry_perot_interferometry"]["abelian_competitors"]
+    assert len(abel_rows) == 5
+    for row in abel_rows:
+        if row["num_minimal_q_1_4_flavours"] == 1:
+            assert abs(row["monodromy_N_odd_visibility_sym_unpol"] - 1.0) < 1e-12
+            assert abs(row["monodromy_N_even_visibility_sym_unpol"] - 1.0) < 1e-12
+        else:
+            assert row["num_minimal_q_1_4_flavours"] == 2
+            assert row["monodromy_N_odd_visibility_sym_unpol"] < 1e-40
+            assert abs(row["monodromy_N_even_visibility_sym_unpol"] - 1.0) < 1e-12
+            assert abs(row["monodromy_N_odd_visibility_pol_eta_0p5"] - 0.5) < 1e-12
+            assert abs(row["monodromy_N_odd_visibility_pol_eta_1p0"] - 1.0) < 1e-12
+            assert abs(row["monodromy_N1_bulk_avg_p075_q075"] - 0.25) < 1e-12
+            assert row["monodromy_N1_bulk_avg_p075_q050"] < 1e-40
     assert len(t2["qpc_scaling_and_shot_noise"]) == 9
 
     # T3 checks
@@ -204,8 +230,14 @@ def verify_outputs(root: str) -> dict:
     assert abs(t5["summary"]["sigma_max_midpoint_5sigma"] - 0.05) < 1e-12
     assert t5["probe_identifiability"]["probe_progression"][1]["equivalence_classes"] == 4
     assert t5["probe_identifiability"]["probe_progression"][2]["uniquely_identifies_all"] is True
+    assert t5["probe_identifiability"]["probe_progression"][3]["equivalence_classes"] == 5
     assert t5["probe_identifiability"]["probe_progression"][3]["uniquely_identifies_all"] is False
+    assert t5["probe_identifiability"]["probe_progression"][3]["separates_ising_from_all_abelian"] is False
+    assert len(t5["probe_identifiability"]["probe_progression"][3]["unresolved_groups"][0]) == 7
     assert t5["probe_identifiability"]["probe_progression"][4]["uniquely_identifies_all"] is True
+    assert t5["probe_identifiability"]["probe_progression_flavour_symmetry_broken"][0]["separates_ising_from_all_abelian"] is True
+    assert t5["probe_identifiability"]["probe_progression_flavour_symmetry_broken"][0]["uniquely_identifies_all"] is False
+    assert t5["probe_identifiability"]["probe_progression_flavour_symmetry_broken"][1]["uniquely_identifies_all"] is True
 
     # Audit checks
     assert au["schema"] == "pc-audit/1" and au["problem"] == "PC-491" and au["status"] == "PASS"
@@ -220,12 +252,25 @@ def verify_outputs(root: str) -> dict:
     assert cc.get("CROSSCHECK_STATUS") == "PASS"
     t1_cc = float(cc["T1_MAX_ERR"])
     assert t1_cc < 1e-14
+    assert abs(float(cc["T1_HEL_NOEQ_PF"]) - 5.0) < 1e-12
+    assert abs(float(cc["T1_HEL_NOEQ_PFREC"]) - 7.0) < 1e-12
+    assert abs(float(cc["T1_HEL_NOEQ_PHPF"]) - 5.0) < 1e-12
+    assert abs(float(cc["T1_HEL_NOEQ_APF"]) - 7.0) < 1e-12
+    assert abs(float(cc["T1_HEL_NOEQ_331"]) - 6.0) < 1e-12
+    assert abs(float(cc["T1_HEL_INTRA_PF"]) - 5.0) < 1e-12
+    assert abs(float(cc["T1_HEL_INTRA_PHPF"]) - 3.0) < 1e-12
+    assert abs(float(cc["T1_HEL_INTRA_APF"]) - 1.0) < 1e-12
+    assert abs(float(cc["T1_HEL_INTRA_331"]) - 6.0) < 1e-12
     t2_apf_err = abs(float(cc["T2_APF_XI_005"]) - t2["summary"]["aPf_xi_for_0p05_kappa0"])
     t2_mimic_err = abs(float(cc["T2_APF_MIMIC_PHPF"]) - t2["summary"]["aPf_mimic_PH_Pf_at_xi"])
     t2_rk4_err = float(cc["T2_RK4_ERR"])
     t2_yb_err = float(cc["T2_YB_ERR"])
     t2_eq_err = abs(float(cc["T2_G_EQ_AT_4"]) - 4.0 / 3.0)
-    assert max(t2_apf_err, t2_mimic_err, t2_rk4_err, t2_yb_err, t2_eq_err) < 1e-11
+    t2_fp_sym_err = float(cc["T2_FP_ABEL_2FLAV_ODD_MAX_ERR"])
+    t2_fp_even_err = float(cc["T2_FP_ABEL_2FLAV_EVEN_MAX_ERR"])
+    t2_fp_pol_err = float(cc["T2_FP_ABEL_2FLAV_POL075_ODD_MAX_ERR"])
+    t2_fp_u18_err = abs(float(cc["T2_FP_U18_ODD_VIS"]) - 1.0)
+    assert max(t2_apf_err, t2_mimic_err, t2_rk4_err, t2_yb_err, t2_eq_err, t2_fp_sym_err, t2_fp_even_err, t2_fp_pol_err, t2_fp_u18_err) < 1e-11
     t3_v0_err = abs(float(cc["T3_V0_LLL"]) - t3["haldane_pseudopotentials"]["n=0"]["V_m"]["0"]["value"])
     t3_r0_err = abs(float(cc["T3_V1_OVER_V3_LLL"]) - t3["haldane_pseudopotentials"]["n=0"]["V1_over_V3"])
     t3_r1_err = abs(float(cc["T3_V1_OVER_V3_1LL"]) - t3["haldane_pseudopotentials"]["n=1"]["V1_over_V3"])
@@ -249,7 +294,7 @@ def verify_outputs(root: str) -> dict:
 
     return {
         "T1": f"{t1_cc:.2e}",
-        "T2": f"{max(t2_apf_err, t2_mimic_err, t2_rk4_err, t2_yb_err, t2_eq_err):.2e}",
+        "T2": f"{max(t2_apf_err, t2_mimic_err, t2_rk4_err, t2_yb_err, t2_eq_err, t2_fp_sym_err, t2_fp_even_err, t2_fp_pol_err, t2_fp_u18_err):.2e}",
         "T3": f"{t3_max:.2e}",
         "T4": "exact",
         "T5": f"{max(t5_k_err, t5_g_err):.2e}",
@@ -278,7 +323,7 @@ def mutate_json(path: str, fn) -> None:
 
 
 def run_tamper_suite(root: str) -> tuple[int, int]:
-    """Run 28 adversarial tamper tests in isolated temp copies."""
+    """Run 31 adversarial tamper tests in isolated temp copies."""
     tests = []
 
     def copy_repo(td):
@@ -343,9 +388,12 @@ def run_tamper_suite(root: str) -> tuple[int, int]:
     expect_fail("t5_fp_unique_claimed", lambda r: mutate_json(os.path.join(r, "data", "results_t5.json"), lambda d: d["probe_identifiability"]["probe_progression"][3].__setitem__("uniquely_identifies_all", True)), verify_outputs)
     expect_fail("t5_classes_wrong", lambda r: mutate_json(os.path.join(r, "data", "results_t5.json"), lambda d: d["probe_identifiability"]["probe_progression"][1].__setitem__("equivalence_classes", 6)), verify_outputs)
 
-    # 27-28: Audit & C++17 crosscheck tamper tests
+    # 27-31: Audit, C++17 crosscheck, and Revision 1 regression tamper tests
     expect_fail("audit_flag_mismatch", lambda r: mutate_json(os.path.join(r, "data", "audit_report.json"), lambda d: d["flagged_ids"].append("AUD-FAKE")), verify_outputs)
     expect_fail("cpp_crosscheck_corrupted", lambda r: open(os.path.join(r, "data", "crosscheck_out.txt"), "w").write(open(os.path.join(r, "data", "crosscheck_out.txt")).read().replace("T4_PES_24_3=1952", "T4_PES_24_3=1950")), verify_outputs)
+    expect_fail("t1_helical_apf_noeq_wrong", lambda r: mutate_json(os.path.join(r, "data", "results_t1.json"), lambda d: next(x for x in d["helical_nu3_tr_pair"] if "aPf" in x["state"]).__setitem__("edge_thermal_no_eq_all_modes_over_kappa0", "1")), verify_outputs)
+    expect_fail("t2_fp_331_sym_odd_set_to_1", lambda r: mutate_json(os.path.join(r, "data", "results_t2.json"), lambda d: next(x for x in d["fabry_perot_interferometry"]["abelian_competitors"] if "3,3,1" in x["name"] and "anti" not in x["name"]).__setitem__("monodromy_N_odd_visibility_sym_unpol", 1.0)), verify_outputs)
+    expect_fail("t5_fp_sym_claims_separation", lambda r: mutate_json(os.path.join(r, "data", "results_t5.json"), lambda d: d["probe_identifiability"]["probe_progression"][3].__setitem__("separates_ising_from_all_abelian", True)), verify_outputs)
 
     passed = sum(1 for _, ok in tests if ok)
     failed_names = [n for n, ok in tests if not ok]

@@ -369,21 +369,46 @@ def verify_abelian_k_matrices():
 def verify_helical_tr_pair_nu3():
     """Verify time-reversal pair nu=3 = (C_n x U(1)_8)/Z_2 (+) time-reverse
     (Kang et al. Nature 628, 522 (2024) geometry).
+
+    Explicitly separates BOTH thermal regimes using the single-valley mode
+    contents (c_d, c_u) from Theorem 2 (with C_bg = +1 per valley):
+      - No equilibration at all (all modes ballistic): 2*(c_d + c_u) * kappa_0
+      - Intra-valley equilibrated, inter-valley uncoupled: 2*|c_d - c_u| * kappa_0
+      - Full inter-valley equilibration (L -> inf, net c_- = 0): 0
     """
     cases = []
-    for lbl, n_s in [("Pf x bar(Pf)", 1), ("PH-Pf x bar(PH-Pf)", -1), ("aPf x bar(aPf)", -3), ("331 x bar(331)", 2)]:
+    specs = [
+        ("Pf x bar(Pf)", 1, sp.Rational(5, 2), sp.Integer(0),
+         "Unreconstructed Pf: (c_d, c_u) = (5/2, 0) per valley gives 5 kappa_0 both with no equilibration and with intra-valley equilibration; adding a reconstructed +1/2 Majorana pair per valley raises the no-eq count to 7 kappa_0 (see next row)."),
+        ("Pf (reconstructed +1/2 Maj pair) x bar(Pf (reconstructed))", 1, sp.Integer(3), sp.Rational(1, 2),
+         "Reconstructed Pf (+1/2 Majorana pair per valley): (c_d, c_u) = (3, 1/2) per valley gives 7 kappa_0 with no equilibration vs 5 kappa_0 with intra-valley equilibration (inter-valley uncoupled)."),
+        ("PH-Pf x bar(PH-Pf)", -1, sp.Integer(2), sp.Rational(1, 2),
+         "Exact TR cancellation forces bulk sigma_xy=0 and kappa_xy=0; per-valley (c_d, c_u) = (2, 1/2) gives 5 kappa_0 with NO equilibration vs 3 kappa_0 only if each valley is fully equilibrated internally (not with the other valley)."),
+        ("aPf x bar(aPf)", -3, sp.Integer(2), sp.Rational(3, 2),
+         "Exact TR cancellation forces bulk sigma_xy=0 and kappa_xy=0; per-valley (c_d, c_u) = (2, 3/2) gives 7 kappa_0 with NO equilibration vs 1 kappa_0 only if each valley is fully equilibrated internally (not with the other valley)."),
+        ("331 x bar(331)", 2, sp.Integer(3), sp.Integer(0),
+         "Exact TR cancellation forces bulk sigma_xy=0 and kappa_xy=0; chiral per-valley (c_d, c_u) = (3, 0) gives 6 kappa_0 in both the no-equilibration and intra-valley-equilibrated (inter-valley uncoupled) regimes."),
+    ]
+    for lbl, n_s, cd_v, cu_v, note in specs:
         c_val = sp.Rational(1) + sp.Rational(n_s, 2)
         c_up = sp.Integer(1) + c_val
         c_dn = -c_up
         sig_up = sp.Rational(3, 2)
         sig_dn = -sig_up
+        assert (cd_v - cu_v) == c_up, f"Mode-content mismatch for {lbl}: {cd_v} - {cu_v} != {c_up}"
+        g_no_eq = 2 * (cd_v + cu_v)
+        g_intra_eq = 2 * abs(cd_v - cu_v)
         cases.append({
             "state": lbl,
+            "single_valley_c_downstream": str(cd_v),
+            "single_valley_c_upstream": str(cu_v),
             "sigma_xy_net_e2_over_h": str(sig_up + sig_dn),
             "kappa_xy_net_over_kappa0": str(c_up + c_dn),
             "edge_G_helical_e2_over_h_per_edge": str(sig_up),
-            "edge_thermal_non_eq_over_kappa0": str(2 * abs(c_up)),
-            "note": "Exact TR cancellation forces sigma_xy=0 and kappa_xy=0 even when each valley is non-Abelian.",
+            "edge_thermal_no_eq_all_modes_over_kappa0": str(g_no_eq),
+            "edge_thermal_intravalley_eq_intervalley_uncoupled_over_kappa0": str(g_intra_eq),
+            "edge_thermal_full_intervalley_eq_limit_over_kappa0": "0",
+            "note": note,
         })
         assert sig_up + sig_dn == 0
         assert c_up + c_dn == 0
