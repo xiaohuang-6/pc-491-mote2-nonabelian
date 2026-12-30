@@ -25,15 +25,16 @@
     "aPf_mimic_113_at_xi": 4.865581297298,
     "aPf_mimic_Pf_at_xi": 0.7066982139383,
     "fp_sym_unpol_odd_N_zero_abelian": [
+      "U(1)_8 (n=0, electron included)",
       "Halperin (3,3,1) (n=+2)",
       "Halperin (1,1,3) (n=-2)",
       "anti-(3,3,1) [1+bar(331)] (n=-4)",
       "Z_2-dressed Abelian (n=+4)"
     ],
-    "fp_sym_unpol_odd_N_nonzero_abelian": [
-      "U(1)_8 (n=0)"
-    ],
-    "fp_two_flavour_pol_eta_0p5_odd_vis": 0.5
+    "fp_sym_unpol_odd_N_nonzero_abelian": [],
+    "fp_two_flavour_pol_eta_0p5_odd_vis": 0.5,
+    "fp_u18_single_species_iid_q050_N1_vis": 0.0,
+    "fp_u18_single_species_iid_q075_N1_vis": 0.5
   },
   "thermal_equilibration_profiles": [
     {
@@ -299,31 +300,53 @@
     },
     "abelian_competitors": [
       {
-        "name": "U(1)_8 (n=0)",
-        "num_minimal_q_1_4_flavours": 1,
+        "name": "U(1)_8 (n=0, electron included)",
+        "num_minimal_q_1_4_flavours": 2,
+        "class_pair_origin": "electron-dressed Bogoliubov partner (m, a_1) = (e, a_1) x (psi, a_0); Delta = (1/16, 17/16) on clean chiral edge",
+        "clean_edge_scaling_dims": [
+          "1/16",
+          "17/16"
+        ],
+        "clean_edge_qpc_exponents": [
+          "-7/4",
+          "9/4"
+        ],
         "h_e_over_4_mod1": "1/16",
         "self_braid_phase_over_2pi": "1/8",
         "self_braid_phase_over_pi": "1/4",
-        "cross_braid_phase_over_pi": null,
-        "phase_diff_2pi_l1ml2_Kinv_over_pi": null,
-        "N_eq_2_even_phases_over_pi": [
-          "1/2"
+        "cross_braid_phase_over_pi": "5/4",
+        "phase_diff_2pi_l1ml2_Kinv_over_pi": [
+          "1",
+          "-2"
         ],
-        "monodromy_N_odd_visibility_sym_unpol": 1.0,
+        "N_eq_2_even_phases_over_pi": [
+          "1/2",
+          "3/2"
+        ],
+        "monodromy_N_odd_visibility_sym_unpol": 0.0,
         "monodromy_N_even_visibility_sym_unpol": 1.0,
-        "monodromy_N_odd_visibility_pol_eta_0p5": 1.0,
+        "monodromy_N_odd_visibility_pol_eta_0p5": 0.5,
         "monodromy_N_odd_visibility_pol_eta_1p0": 1.0,
-        "monodromy_N1_bulk_avg_p075_q075": 1.0,
-        "monodromy_N1_bulk_avg_p075_q050": 1.0,
-        "parity_visibility_ratio_sym_unpol": 1.0,
-        "exact_analytic_visibility_odd": "1",
+        "monodromy_N1_bulk_avg_p075_q075": 0.25,
+        "monodromy_N1_bulk_avg_p075_q050": 0.0,
+        "parity_visibility_ratio_sym_unpol": 0.0,
+        "exact_analytic_visibility_odd": "|p_1 - p_2| (fixed bulk n); |(p_1 - p_2)*(q_1 - q_2)| (N=1 bulk average)",
         "topologically_protected_equal_weights": false,
         "flux_period_Phi0_over_e_star": "4",
-        "note": "Single minimal Q=+1/4 anyon class (l=[1], h=1/16); no degenerate partner flavour exists (l=[-3] has Q=-3/4, h=9/16), so |V|=1 for both even and odd N_qp regardless of polarization."
+        "note": "With the physical electron included (C_bg=1 filled band: K=diag(8,1), t=[2,1], matching (C_0 x U(1)_8)/{1, f_el} and K=diag(8,1,-1) at C_bg=0), there are TWO Q=+1/4, h=1/16 classes: (e,a_1)=[1,0] and (m,a_1)=[-3,1], whose braiding differs by a sign (pi/4 vs 5*pi/4). Equal weights give |V_odd|=0; RG dominance of Delta=1/16 over 17/16 selects (e,a_1) alone (|V|=1 at fixed bulk n, or |q_1-q_2|^N under random bulk parity). Bosonic K=[[8]] alone omits f_el."
       },
       {
         "name": "Halperin (3,3,1) (n=+2)",
         "num_minimal_q_1_4_flavours": 2,
+        "class_pair_origin": "two flavour-symmetric Q=+1/4 edge modes; Delta = (3/16, 3/16)",
+        "clean_edge_scaling_dims": [
+          "3/16",
+          "3/16"
+        ],
+        "clean_edge_qpc_exponents": [
+          "-5/4",
+          "-5/4"
+        ],
         "h_e_over_4_mod1": "3/16",
         "self_braid_phase_over_2pi": "3/8",
         "self_braid_phase_over_pi": "3/4",
@@ -351,6 +374,15 @@
       {
         "name": "Halperin (1,1,3) (n=-2)",
         "num_minimal_q_1_4_flavours": 2,
+        "class_pair_origin": "two flavour-symmetric Q=+1/4 edge modes; Delta = (3/16, 3/16)",
+        "clean_edge_scaling_dims": [
+          "3/16",
+          "3/16"
+        ],
+        "clean_edge_qpc_exponents": [
+          "-5/4",
+          "-5/4"
+        ],
         "h_e_over_4_mod1": "15/16",
         "self_braid_phase_over_2pi": "7/8",
         "self_braid_phase_over_pi": "7/4",
@@ -378,6 +410,15 @@
       {
         "name": "anti-(3,3,1) [1+bar(331)] (n=-4)",
         "num_minimal_q_1_4_flavours": 2,
+        "class_pair_origin": "two flavour-symmetric upstream Q=+1/4 edge modes; Delta = (3/16, 3/16)",
+        "clean_edge_scaling_dims": [
+          "3/16",
+          "3/16"
+        ],
+        "clean_edge_qpc_exponents": [
+          "-5/4",
+          "-5/4"
+        ],
         "h_e_over_4_mod1": "13/16",
         "self_braid_phase_over_2pi": "5/8",
         "self_braid_phase_over_pi": "5/4",
@@ -406,6 +447,15 @@
       {
         "name": "Z_2-dressed Abelian (n=+4)",
         "num_minimal_q_1_4_flavours": 2,
+        "class_pair_origin": "two flavour-symmetric Q=+1/4 edge modes; Delta = (5/16, 5/16)",
+        "clean_edge_scaling_dims": [
+          "5/16",
+          "5/16"
+        ],
+        "clean_edge_qpc_exponents": [
+          "-3/4",
+          "-3/4"
+        ],
         "h_e_over_4_mod1": "5/16",
         "self_braid_phase_over_2pi": "5/8",
         "self_braid_phase_over_pi": "5/4",
@@ -432,6 +482,56 @@
         "note": "Two symmetric Q=+1/4 flavours (h=5/16); 2*pi*(l_1-l_2)^T K^{-1} n = pi*(n_1-n_2) (third component carries Q=e/2 with zero phase difference). Exact |V_odd|=0 at p_1=p_2=1/2; lifted to |p_1-p_2| under flavour-symmetry breaking."
       }
     ],
+    "u1_8_electron_inclusion_analysis": {
+      "super_modular_sector_size": 16,
+      "anyon_classes_mod_f_el": 8,
+      "q_1_4_h_1_16_classes": [
+        "(e, a_1) ~ (m, a_5)",
+        "(m, a_1) ~ (e, a_5)"
+      ],
+      "class_difference": "(m, a_1) = (e, a_1) x (psi, a_0) [neutral Bogoliubov fermion, Q=0, h=1/2]",
+      "braid_M_ee_over_pi": "1/4",
+      "braid_M_mm_over_pi": "1/4",
+      "braid_M_em_over_pi": "5/4",
+      "braid_sign_ratio_em_over_ee": "-1",
+      "fusion_same": "(1, a_2) [h=1/4]",
+      "fusion_mixed": "(psi, a_2) [h=3/4]",
+      "bosonic_K8_alone_omits_electron": "K=[[8]], t=[2] has q=4 with Q=1, h=0 (boson, not electron), missing (m, a_1) = (-3, 1); adding the filled C_bg=1 band gives K=diag(8,1), t=[2,1] (or trivial pair K=diag(8,1,-1), t=[2,1,1] at C_bg=0).",
+      "clean_edge_K_diag81_scaling_dims": [
+        "1/16",
+        "17/16"
+      ],
+      "clean_edge_K_diag81_qpc_exponents": [
+        "-7/4",
+        "9/4"
+      ],
+      "single_species_tunneling_justification": "On a minimal clean chiral edge K=diag(8,1), (e,a_1)=[1,0] is the unique Q=+1/4 operator with Delta=1/16 (G_tun ~ T^-7/4), while (m,a_1)=[-3,1] has Delta=17/16 (G_tun ~ T^+9/4, strongly RG-irrelevant at low T). In strong pairing, (psi,a_0) also carries a finite bulk pair-breaking gap, though any stray unpaired fermion flips bulk (e,a_1)<->(m,a_1).",
+      "single_species_fixed_bulk_vis_all_N": 1.0,
+      "single_species_iid_random_bulk_vis": {
+        "q1_1p00": {
+          "0": 1.0,
+          "1": 1.0,
+          "2": 1.0,
+          "3": 1.0,
+          "4": 1.0
+        },
+        "q1_0p75": {
+          "0": 1.0,
+          "1": 0.5,
+          "2": 0.25,
+          "3": 0.125,
+          "4": 0.0625
+        },
+        "q1_0p50": {
+          "0": 1.0,
+          "1": 0.0,
+          "2": 0.0,
+          "3": 0.0,
+          "4": 0.0
+        }
+      },
+      "general_iid_bulk_avg_formula": "|<V_N>| = |q_1 - q_2|^N (even N), |(p_1 - p_2)*(q_1 - q_2)^N| (odd N)"
+    },
     "anti_U1_8_GL2Z_equiv_to_113": {
       "W": [
         [
@@ -517,7 +617,7 @@
       "requires_KFP_disorder_fixed_pt": false
     },
     {
-      "name": "U(1)_8 (strong pairing, n=0)",
+      "name": "U(1)_8 (strong pairing, n=0; dominant (e,a_1) mode)",
       "fano_factor_e_star_over_e": "1/4",
       "fano_decimal": 0.25,
       "h_charge": "1/16",

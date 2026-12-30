@@ -260,8 +260,34 @@ int main() {
     double K113[2][2] = {{1, 3}, {3, 1}}, Ki113[2][2]; inv2x2(K113, Ki113);
     double Ka331[3][3] = {{1, 0, 0}, {0, -3, -1}, {0, -1, -3}}, Kia331[3][3]; inv3x3(Ka331, Kia331);
     double Kn4[3][3] = {{2, 0, 1}, {0, 2, 1}, {1, 1, 3}}, Kin4[3][3]; inv3x3(Kn4, Kin4);
-    // Extract exact l_i^T K^{-1} b_j (signs cancel when l_i = b_i = -e_i)
+    // Electron-inclusive U(1)_8 (n=0): K=diag(8,1), t=[2,1], l1=[1,0] (e,a1), l2=[-3,1] (m,a1)
+    double Ku18[2][2] = {{8, 0}, {0, 1}}, Kiu18[2][2]; inv2x2(Ku18, Kiu18);
+    // Also check K=diag(8,1,-1), t=[2,1,1] (C_bg=0), l1=[1,0,0], l2=[-3,1,0]
+    double Ku18t[3][3] = {{8, 0, 0}, {0, 1, 0}, {0, 0, -1}}, Kiu18t[3][3]; inv3x3(Ku18t, Kiu18t);
+    auto quad = [](const double M[2][2], double a0, double a1, double b0, double b1) {
+        return a0 * (M[0][0] * b0 + M[0][1] * b1) + a1 * (M[1][0] * b0 + M[1][1] * b1);
+    };
+    double u18_11 = quad(Kiu18, 1.0, 0.0, 1.0, 0.0);
+    double u18_12 = quad(Kiu18, 1.0, 0.0, -3.0, 1.0);
+    double u18_21 = quad(Kiu18, -3.0, 1.0, 1.0, 0.0);
+    double u18_22 = quad(Kiu18, -3.0, 1.0, -3.0, 1.0);
+    auto quad3 = [](const double M[3][3], const double a[3], const double b[3]) {
+        double s = 0.0;
+        for (int i = 0; i < 3; ++i)
+            for (int j = 0; j < 3; ++j)
+                s += a[i] * M[i][j] * b[j];
+        return s;
+    };
+    double l1t[3] = {1.0, 0.0, 0.0}, l2t[3] = {-3.0, 1.0, 0.0};
+    double diag81m1_err = std::max({
+        std::abs(exp2pii(quad3(Kiu18t, l1t, l1t)) - exp2pii(u18_11)),
+        std::abs(exp2pii(quad3(Kiu18t, l1t, l2t)) - exp2pii(u18_12)),
+        std::abs(exp2pii(quad3(Kiu18t, l2t, l2t)) - exp2pii(u18_22)),
+    });
+    double u18_ratio_err = std::abs(exp2pii(u18_12) / exp2pii(u18_11) + cd(1.0, 0.0));
+    // Extract exact l_i^T K^{-1} b_j across ALL 5 Abelian competitors (incl. electron-inclusive U(1)_8)
     const std::vector<TwoFlav> two_flavs = {
+        {u18_11,       u18_12,       u18_21,       u18_22},        // electron-inclusive U(1)_8 (n=0)
         {Ki331[0][0],  Ki331[0][1],  Ki331[1][0],  Ki331[1][1]},   // Halperin (3,3,1)
         {Ki113[0][0],  Ki113[0][1],  Ki113[1][0],  Ki113[1][1]},   // Halperin (1,1,3)
         {Kia331[1][1], Kia331[1][2], Kia331[2][1], Kia331[2][2]},  // anti-(3,3,1), l=(0,-1,0),(0,0,-1)
@@ -287,12 +313,35 @@ int main() {
             }
         }
     }
-    // Single-flavour U(1)_8: K=[[8]], l=[1]
-    double fp_u18_odd = std::abs(exp2pii(1.0 / 8.0));
+    // Single-species (e,a_1) tunneling in electron-inclusive U(1)_8 with i.i.d. bulk types (q1, 1-q1)
+    double fp_u18_sym_odd = std::abs(0.5 * exp2pii(u18_11) + 0.5 * exp2pii(u18_21));
+    double fp_u18_iid_q050_max = 0.0;
+    double fp_u18_iid_q075_err = 0.0;
+    auto binom_d = [](int n, int k) {
+        double r = 1.0;
+        for (int i = 1; i <= k; ++i) r = r * static_cast<double>(n - k + i) / static_cast<double>(i);
+        return r;
+    };
+    for (int N = 1; N <= 4; ++N) {
+        cd acc50(0.0, 0.0), acc75(0.0, 0.0);
+        for (int n1 = 0; n1 <= N; ++n1) {
+            int n2 = N - n1;
+            double b = binom_d(N, n1);
+            cd ph = exp2pii(u18_11 * n1 + u18_12 * n2);
+            acc50 += b * std::pow(0.5, N) * ph;
+            acc75 += b * std::pow(0.75, n1) * std::pow(0.25, n2) * ph;
+        }
+        fp_u18_iid_q050_max = std::max(fp_u18_iid_q050_max, std::abs(acc50));
+        fp_u18_iid_q075_err = std::max(fp_u18_iid_q075_err, std::abs(std::abs(acc75) - std::pow(0.5, N)));
+    }
     std::cout << "T2_FP_ABEL_2FLAV_ODD_MAX_ERR=" << fp_odd_sym_max << "\n";
     std::cout << "T2_FP_ABEL_2FLAV_EVEN_MAX_ERR=" << fp_even_sym_err << "\n";
     std::cout << "T2_FP_ABEL_2FLAV_POL075_ODD_MAX_ERR=" << fp_odd_pol_err << "\n";
-    std::cout << "T2_FP_U18_ODD_VIS=" << fp_u18_odd << "\n";
+    std::cout << "T2_FP_U18_ELECTRON_ODD_SYM=" << fp_u18_sym_odd << "\n";
+    std::cout << "T2_FP_U18_DIAG81M1_BRAID_ERR=" << diag81m1_err << "\n";
+    std::cout << "T2_FP_U18_BRAID_SIGN_RATIO_ERR=" << u18_ratio_err << "\n";
+    std::cout << "T2_FP_U18_ELECTRON_SINGLE_IID_Q050_MAX=" << fp_u18_iid_q050_max << "\n";
+    std::cout << "T2_FP_U18_ELECTRON_SINGLE_IID_Q075_MAX_ERR=" << fp_u18_iid_q075_err << "\n";
 
     // T3: Haldane pseudopotentials V_m^{(n)} + moire density
     double v0_0 = haldane_vm_n(0, 0);

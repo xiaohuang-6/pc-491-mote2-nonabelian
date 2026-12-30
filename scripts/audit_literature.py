@@ -184,18 +184,20 @@ def main():
 
     # AUD-12: Stern, Rosenow, Ilan & Halperin arXiv:0912.4394v2 (PRB 82, 085321, 2010)
     # Sec. II Eqs. (1)-(2) (p. 3) & Sec. III Eqs. (4)-(5) (p. 4): symmetric 2-flavour Abelian
-    # states give I(N_odd) = (2 - 2*1)/2 = 0 for unpolarized current, lifted to |p_1 - p_2| under asymmetry.
+    # states give I(N_odd) = (2 - 2*1)/2 = 0 for unpolarized current, lifted to |p_1 - p_2| under asymmetry;
+    # electron-inclusive U(1)_8 (n=0) likewise carries two Q=+e/4, h=1/16 classes (e,a_1) and (m,a_1).
     two_flav_abel = [r for r in t2["fabry_perot_interferometry"]["abelian_competitors"] if r["num_minimal_q_1_4_flavours"] == 2]
     max_sym_odd = max(r["monodromy_N_odd_visibility_sym_unpol"] for r in two_flav_abel)
     max_pol_err = max(abs(r["monodromy_N_odd_visibility_pol_eta_0p5"] - 0.5) for r in two_flav_abel)
+    u18_iid_n1 = t2["fabry_perot_interferometry"]["u1_8_electron_inclusion_analysis"]["single_species_iid_random_bulk_vis"]["q1_0p50"]["1"]
     checks.append({
         "id": "AUD-12",
         "source": "arXiv:0912.4394v2 (Stern, Rosenow, Ilan, Halperin, PRB 82, 085321, 2010), Sec. II Eqs. (1)-(2) p. 3 & Sec. III Eqs. (4)-(5) p. 4",
         "claim_printed": "Halperin (3,3,1) with symmetric flavours and unpolarized incoming current gives phase diff pi*(n_up - n_dn) and zero odd-N_is visibility (generalized I(n)=(k-2*N_o)/k=0 for k=2, N_o=1); unequal weights lift the cancellation.",
-        "computed": {"two_flavour_states_checked": len(two_flav_abel), "max_sym_unpol_odd_vis": max_sym_odd, "max_eta_0p5_err": max_pol_err},
-        "reference": {"expected_sym_odd_vis": 0.0, "expected_eta_0p5_vis": 0.5},
-        "flagged": bool(len(two_flav_abel) != 4 or max_sym_odd > 1e-40 or max_pol_err > 1e-12),
-        "flag_note": "Verified directly against arXiv:0912.4394v2 PDF (note preprint numbering: Sec. II has Eqs. (1)-(2) for (3,3,1) and Sec. III has Eqs. (4)-(5) for general k); confirms identical odd-N_qp collapse for (3,3,1), (1,1,3), anti-(3,3,1), and n=+4.",
+        "computed": {"two_class_abelian_states_checked": len(two_flav_abel), "max_sym_unpol_odd_vis": max_sym_odd, "max_eta_0p5_err": max_pol_err, "u18_single_species_random_bulk_N1": u18_iid_n1},
+        "reference": {"expected_sym_odd_vis": 0.0, "expected_eta_0p5_vis": 0.5, "expected_u18_random_bulk_N1": 0.0},
+        "flagged": bool(len(two_flav_abel) != 5 or max_sym_odd > 1e-40 or max_pol_err > 1e-12 or u18_iid_n1 > 1e-40),
+        "flag_note": "Verified directly against arXiv:0912.4394v2 PDF (note preprint numbering: Sec. II has Eqs. (1)-(2) for (3,3,1) and Sec. III has Eqs. (4)-(5) for general k); confirms identical odd-N_qp collapse for (3,3,1), (1,1,3), anti-(3,3,1), n=+4, and electron-inclusive U(1)_8 (n=0) from Theorem 1's super-modular quotient (C_0 x U(1)_8)/{1, f_el} (K=diag(8,1) / diag(8,1,-1)).",
     })
 
     # Manual reading only entries (no fabricated automated check!)

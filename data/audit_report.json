@@ -154,16 +154,18 @@
       "source": "arXiv:0912.4394v2 (Stern, Rosenow, Ilan, Halperin, PRB 82, 085321, 2010), Sec. II Eqs. (1)-(2) p. 3 & Sec. III Eqs. (4)-(5) p. 4",
       "claim_printed": "Halperin (3,3,1) with symmetric flavours and unpolarized incoming current gives phase diff pi*(n_up - n_dn) and zero odd-N_is visibility (generalized I(n)=(k-2*N_o)/k=0 for k=2, N_o=1); unequal weights lift the cancellation.",
       "computed": {
-        "two_flavour_states_checked": 4,
+        "two_class_abelian_states_checked": 5,
         "max_sym_unpol_odd_vis": 0.0,
-        "max_eta_0p5_err": 0.0
+        "max_eta_0p5_err": 0.0,
+        "u18_single_species_random_bulk_N1": 0.0
       },
       "reference": {
         "expected_sym_odd_vis": 0.0,
-        "expected_eta_0p5_vis": 0.5
+        "expected_eta_0p5_vis": 0.5,
+        "expected_u18_random_bulk_N1": 0.0
       },
       "flagged": false,
-      "flag_note": "Verified directly against arXiv:0912.4394v2 PDF (note preprint numbering: Sec. II has Eqs. (1)-(2) for (3,3,1) and Sec. III has Eqs. (4)-(5) for general k); confirms identical odd-N_qp collapse for (3,3,1), (1,1,3), anti-(3,3,1), and n=+4."
+      "flag_note": "Verified directly against arXiv:0912.4394v2 PDF (note preprint numbering: Sec. II has Eqs. (1)-(2) for (3,3,1) and Sec. III has Eqs. (4)-(5) for general k); confirms identical odd-N_qp collapse for (3,3,1), (1,1,3), anti-(3,3,1), n=+4, and electron-inclusive U(1)_8 (n=0) from Theorem 1's super-modular quotient (C_0 x U(1)_8)/{1, f_el} (K=diag(8,1) / diag(8,1,-1))."
     }
   ],
   "manual_reading_only": [

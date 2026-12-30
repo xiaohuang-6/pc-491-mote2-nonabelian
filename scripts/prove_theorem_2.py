@@ -206,30 +206,213 @@ def _acb_exp_i_pi_rat(r_over_pi):
     return flint.acb(ang.cos(), ang.sin())
 
 
+def _clean_edge_scaling_dims(K, probe_vecs):
+    """Exact clean-edge scaling dimensions Delta_j = (1/2) l_j^T |K|^{-1} l_j
+    and weak-backscattering QPC exponents 4*Delta_j - 2 via orthogonal
+    eigendecomposition of symmetric integer matrix K.
+    """
+    P, D = K.diagonalize(normalize=True)
+    n = K.shape[0]
+    assert sp.simplify(P.T * P - sp.eye(n)) == sp.zeros(n, n)
+    Dabs_inv = sp.diag(*[sp.Rational(1) / abs(D[i, i]) for i in range(n)])
+    Kabs_inv = sp.simplify(P * Dabs_inv * P.T)
+    deltas = []
+    exps = []
+    for lv in probe_vecs:
+        d_val = sp.nsimplify(sp.simplify((lv.T * Kabs_inv * lv)[0] / 2))
+        deltas.append(str(d_val))
+        exps.append(str(4 * d_val - 2))
+    return deltas, exps
+
+
+def _verify_u18_supermodular_quotient():
+    """Verify directly inside Theorem 1's super-modular quotient
+    S_0 / {1, f_el} = (C_0 x U(1)_8) / {1, (psi, a_4)} that n=0 has 8 classes
+    including TWO distinct Q=+e/4, h=1/16 anyons -- (e, a_1) ~ (m, a_5) and
+    (m, a_1) ~ (e, a_5) -- whose mutual braiding differs by a minus sign,
+    whereas bosonic K=[[8]], t=[2] alone omits the physical electron f_el.
+    Also compute single-species (e, a_1) tunneling (p_1=1, p_2=0) averages
+    over i.i.d. random bulk populations (q_1, q_2) for N_qp = 0..4 in 80-dps Arb.
+    """
+    tbl = {
+        ("1", "1"): "1", ("1", "psi"): "psi", ("1", "e"): "e", ("1", "m"): "m",
+        ("psi", "1"): "psi", ("psi", "psi"): "1", ("psi", "e"): "m", ("psi", "m"): "e",
+        ("e", "1"): "e", ("e", "psi"): "m", ("e", "e"): "1", ("e", "m"): "psi",
+        ("m", "1"): "m", ("m", "psi"): "e", ("m", "e"): "psi", ("m", "m"): "1",
+    }
+    h_c0 = {"1": sp.Rational(0), "psi": sp.Rational(1, 2), "e": sp.Rational(0), "m": sp.Rational(0)}
+
+    def M_prod(x, y):
+        a, q1 = x
+        b, q2 = y
+        ab = tbl[(a, b)]
+        return sp.simplify(
+            sp.exp(2 * sp.I * sp.pi * (h_c0[ab] - h_c0[a] - h_c0[b]))
+            * sp.exp(2 * sp.I * sp.pi * sp.Rational(q1 * q2, 8))
+        )
+
+    f_el = ("psi", 4)
+    S0 = [(a, q) for a in ("1", "psi", "e", "m") for q in range(8) if M_prod((a, q), f_el) == 1]
+    assert len(S0) == 16
+    seen = set()
+    classes = []
+    q14_h116_classes = []
+    for x in S0:
+        if x in seen:
+            continue
+        xf = (tbl[(x[0], f_el[0])], (x[1] + f_el[1]) % 8)
+        seen.add(x)
+        seen.add(xf)
+        classes.append((x, xf))
+        for rep in (x, xf):
+            q_mod1 = sp.Rational(rep[1], 4) % 1
+            h_mod1 = (h_c0[rep[0]] + sp.Rational(rep[1] ** 2, 16)) % 1
+            if q_mod1 == sp.Rational(1, 4) and h_mod1 == sp.Rational(1, 16):
+                q14_h116_classes.append(rep)
+                break
+    assert len(classes) == 8
+    assert sorted(q14_h116_classes) == [("e", 1), ("m", 1)]
+
+    M_ee = M_prod(("e", 1), ("e", 1))
+    M_mm = M_prod(("m", 1), ("m", 1))
+    M_em = M_prod(("e", 1), ("m", 1))
+    M_me = M_prod(("m", 1), ("e", 1))
+    def M_phase_over_pi(x, y):
+        a, q1 = x
+        b, q2 = y
+        ab = tbl[(a, b)]
+        return (2 * (h_c0[ab] - h_c0[a] - h_c0[b]) + 2 * sp.Rational(q1 * q2, 8)) % 2
+
+    assert M_phase_over_pi(("e", 1), ("e", 1)) == sp.Rational(1, 4)
+    assert M_phase_over_pi(("m", 1), ("m", 1)) == sp.Rational(1, 4)
+    assert M_phase_over_pi(("e", 1), ("m", 1)) == sp.Rational(5, 4)
+    assert M_phase_over_pi(("m", 1), ("e", 1)) == sp.Rational(5, 4)
+    assert sp.simplify(sp.expand_complex(M_ee - sp.exp(sp.I * sp.pi / 4))) == 0
+    assert sp.simplify(sp.expand_complex(M_mm - M_ee)) == 0
+    assert sp.simplify(sp.expand_complex(M_em + M_ee)) == 0
+    assert sp.simplify(sp.expand_complex(M_me - M_em)) == 0
+    assert sp.simplify(sp.expand_complex(M_ee / M_em + 1)) == 0
+    # Fusion check: same species -> (1, a_2) [h=1/4]; mixed -> (psi, a_2) [h=3/4]
+    assert (tbl[("e", "e")], 2) == ("1", 2)
+    assert (tbl[("m", "m")], 2) == ("1", 2)
+    assert (tbl[("e", "m")], 2) == ("psi", 2)
+
+    # Confirm bosonic K=[[8]], t=[2] alone has charge-1 boson (h=1), NOT fermion (h=1/2)
+    h_q4_bosonic = sp.Rational(4 * 4, 16) % 1
+    assert h_q4_bosonic == 0
+
+    # Confirm K = diag(8, 1, -1), t = [2, 1, 1] (C_bg = 0) matches K = diag(8, 1), t = [2, 1] (nu_h=3/2, C_bg = 1)
+    K_triv = sp.diag(8, 1, -1)
+    t_triv = sp.Matrix([2, 1, 1])
+    Ki_triv = K_triv.inv()
+    l1_t, l2_t = sp.Matrix([1, 0, 0]), sp.Matrix([-3, 1, 0])
+    assert int(K_triv.det()) == -8 and sp.Rational((t_triv.T * Ki_triv * t_triv)[0]) == sp.Rational(1, 2)
+    assert sp.Rational((t_triv.T * Ki_triv * l1_t)[0]) == sp.Rational(1, 4)
+    assert sp.Rational((t_triv.T * Ki_triv * l2_t)[0]) == sp.Rational(1, 4)
+    assert (sp.Rational((l1_t.T * Ki_triv * l1_t)[0]) / 2) % 1 == sp.Rational(1, 16)
+    assert (sp.Rational((l2_t.T * Ki_triv * l2_t)[0]) / 2) % 1 == sp.Rational(1, 16)
+    assert (2 * sp.Rational((l1_t.T * Ki_triv * l2_t)[0])) % 2 == sp.Rational(5, 4)
+    d_triv, e_triv = _clean_edge_scaling_dims(K_triv, [l1_t, l2_t])
+    assert d_triv == ["1/16", "17/16"] and e_triv == ["-7/4", "9/4"]
+
+    # Also verify difference vector l2 - l1 = (-4, 1, 0) is a neutral fermion (psi, a_0)
+    dl = l2_t - l1_t
+    assert sp.Rational((t_triv.T * Ki_triv * dl)[0]) == 0
+    assert (sp.Rational((dl.T * Ki_triv * dl)[0]) / 2) % 1 == sp.Rational(1, 2)
+
+    # Single-species (e, a_1) tunneling (p_1 = 1, p_2 = 0) with i.i.d. random bulk types (q_1, q_2)
+    # Exact formula: <V_N> = sum_{n1=0}^N C(N, n1) q1^n1 q2^(N-n1) exp(i*pi*(n1 + 5*(N-n1))/4)
+    #                      = exp(i*pi*N/4) * (q_1 - q_2)^N
+    iid_out = {}
+    for q_label, q1_rat in [("q1_1p00", sp.Integer(1)), ("q1_0p75", sp.Rational(3, 4)), ("q1_0p50", sp.Rational(1, 2))]:
+        q2_rat = 1 - q1_rat
+        q1_a = flint.arb(int(q1_rat.p)) / flint.arb(int(q1_rat.q))
+        q2_a = flint.arb(int(q2_rat.p)) / flint.arb(int(q2_rat.q))
+        by_N = {}
+        for N in range(5):
+            acc = flint.acb(0, 0)
+            for n1 in range(N + 1):
+                n2 = N - n1
+                binom = flint.arb(int(sp.binomial(N, n1)))
+                prob = binom * (q1_a ** n1) * (q2_a ** n2)
+                acc += prob * _acb_exp_i_pi_rat(sp.Rational(n1 + 5 * n2, 4))
+            val = float(abs(acc).str(14, radius=False))
+            exact = abs(float((q1_rat - q2_rat) ** N))
+            if exact == 0.0:
+                assert val < 1e-75
+            else:
+                assert abs(val - exact) < 1e-75
+            by_N[str(N)] = val
+        iid_out[q_label] = by_N
+
+    # Also verify general (p_1, p_2), (q_1, q_2) SymPy closed form for N=0..4
+    p1_s, q1_s = sp.symbols("p1 q1", real=True)
+    for N in range(5):
+        avg_sym = sum(
+            sp.binomial(N, n1)
+            * q1_s ** n1
+            * (1 - q1_s) ** (N - n1)
+            * (
+                p1_s * sp.exp(sp.I * sp.pi * sp.Rational(n1 + 5 * (N - n1), 4))
+                + (1 - p1_s) * sp.exp(sp.I * sp.pi * sp.Rational(5 * n1 + (N - n1), 4))
+            )
+            for n1 in range(N + 1)
+        )
+        pref = sp.exp(sp.I * sp.pi * sp.Rational(N, 4))
+        expected = pref * ((2 * q1_s - 1) ** N if N % 2 == 0 else (2 * p1_s - 1) * (2 * q1_s - 1) ** N)
+        assert sp.simplify(avg_sym - expected) == 0
+
+    return {
+        "super_modular_sector_size": len(S0),
+        "anyon_classes_mod_f_el": len(classes),
+        "q_1_4_h_1_16_classes": ["(e, a_1) ~ (m, a_5)", "(m, a_1) ~ (e, a_5)"],
+        "class_difference": "(m, a_1) = (e, a_1) x (psi, a_0) [neutral Bogoliubov fermion, Q=0, h=1/2]",
+        "braid_M_ee_over_pi": "1/4",
+        "braid_M_mm_over_pi": "1/4",
+        "braid_M_em_over_pi": "5/4",
+        "braid_sign_ratio_em_over_ee": "-1",
+        "fusion_same": "(1, a_2) [h=1/4]",
+        "fusion_mixed": "(psi, a_2) [h=3/4]",
+        "bosonic_K8_alone_omits_electron": "K=[[8]], t=[2] has q=4 with Q=1, h=0 (boson, not electron), missing (m, a_1) = (-3, 1); adding the filled C_bg=1 band gives K=diag(8,1), t=[2,1] (or trivial pair K=diag(8,1,-1), t=[2,1,1] at C_bg=0).",
+        "clean_edge_K_diag81_scaling_dims": d_triv,
+        "clean_edge_K_diag81_qpc_exponents": e_triv,
+        "single_species_tunneling_justification": "On a minimal clean chiral edge K=diag(8,1), (e,a_1)=[1,0] is the unique Q=+1/4 operator with Delta=1/16 (G_tun ~ T^-7/4), while (m,a_1)=[-3,1] has Delta=17/16 (G_tun ~ T^+9/4, strongly RG-irrelevant at low T). In strong pairing, (psi,a_0) also carries a finite bulk pair-breaking gap, though any stray unpaired fermion flips bulk (e,a_1)<->(m,a_1).",
+        "single_species_fixed_bulk_vis_all_N": 1.0,
+        "single_species_iid_random_bulk_vis": iid_out,
+        "general_iid_bulk_avg_formula": "|<V_N>| = |q_1 - q_2|^N (even N), |(p_1 - p_2)*(q_1 - q_2)^N| (odd N)",
+    }
+
+
 def verify_fabry_perot_interferometry():
     """Explicitly compute lowest-order Fabry-Perot visibilities (SymPy + 80-dps Arb)
-    for Ising non-Abelian candidates AND all Abelian K-matrix competitors.
+    for Ising non-Abelian candidates AND all Abelian K-matrix competitors
+    (including electron-inclusive U(1)_8 at n=0!).
 
-    Key result (Stern, Rosenow, Ilan, and Halperin, arXiv:0912.4394v2 /
-    Phys. Rev. B 82, 085321 (2010), Sec. II Eqs. (1)-(2), p. 3, and
-    Sec. III Eqs. (4)-(5), p. 4):
-      - With symmetric flavours and an unpolarized interfering current
-        (p_1 = p_2 = 1/2), every two-flavour Abelian candidate -- Halperin
-        (3,3,1), Halperin (1,1,3) (GL(2,Z)-equivalent to anti-U(1)_8),
-        anti-(3,3,1), and the n=+4 Z_2-dressed Abelian state -- has phase
-        difference 2*pi*(l_1 - l_2)^T K^{-1} n = +-pi*(n_1 - n_2) = pi*N_qp
-        (mod 2*pi), yielding ZERO lowest-order visibility for odd N_qp
-        (identical to Ising states!) and unit visibility with pi-shifted
-        branches for even N_qp.
-      - Single-flavour strong-pairing U(1)_8 (K=[[8]], t=[2]) has only ONE
-        minimal Q=+1/4 anyon class (l=[1], h=1/16) and retains |V|=1 for all
-        N_qp regardless of polarization.
-      - Lifting the odd-N_qp cancellation in the two-flavour Abelian states
-        requires explicit flavour-symmetry breaking: at fixed bulk n,
-        unequal interfering weights p_1 != p_2 give |V_odd| = |p_1 - p_2| > 0;
-        averaged over bulk N_qp = 1 populations (q_1, q_2), |<V_1>| =
-        |(p_1 - p_2)(q_1 - q_2)|. In Ising states, equal weights (1/2, 1/2)
-        are topologically fixed by sigma x sigma = 1 + psi (d_1 = d_psi = 1).
+    Key result:
+      - Two-flavour Abelian candidates -- Halperin (3,3,1), Halperin (1,1,3)
+        (GL(2,Z)-equivalent to anti-U(1)_8), anti-(3,3,1), and n=+4 (Stern,
+        Rosenow, Ilan, and Halperin, arXiv:0912.4394v2 / Phys. Rev. B 82,
+        085321 (2010), Sec. II Eqs. (1)-(2), p. 3, and Sec. III Eqs. (4)-(5),
+        p. 4) -- AND electron-inclusive U(1)_8 (n=0), realized by
+        (C_0 x U(1)_8)/{1, f_el} (K=diag(8,1), t=[2,1] at nu_h=3/2; or
+        K=diag(8,1,-1), t=[2,1,1] at C_bg=0), ALL have TWO distinct Q=+e/4
+        classes with identical spin h_{e/4} and phase difference
+        2*pi*(l_1 - l_2)^T K^{-1} n = +-pi*(n_1 - n_2) = pi*N_qp (mod 2*pi).
+      - Under equal-weight symmetric unpolarized tunneling (p_1 = p_2 = 1/2),
+        ALL FIVE Abelian competitors yield exact |V_odd| = 0 (and |V_even|=1
+        with {pi/2, 3*pi/2} phases at N_qp=2), identical to Ising states!
+      - Unlike the four flavour-symmetric states (equal clean-edge scaling
+        dimensions 3/16 or 5/16), on a minimal chiral edge of U(1)_8 the two
+        classes have unequal scaling dimensions Delta_{(e,a1)}=1/16 vs
+        Delta_{(m,a1)}=17/16, so low-T tunneling is naturally dominated by
+        (e,a_1) (p_1->1, p_2->0), giving |V_odd|=1 at fixed bulk n; however,
+        averaging over random bulk fermion-parity types (q_1=q_2=1/2) gives
+        |<V_N>| = |q_1-q_2|^N = 0 for ALL N >= 1!
+      - For the four flavour-symmetric Abelian states, lifting odd-N_qp
+        cancellation requires explicit flavour-symmetry breaking (p_1 != p_2
+        at fixed bulk n -> |p_1-p_2|; plus q_1 != q_2 for N=1 bulk average).
+        In Ising states, equal weights (1/2, 1/2) are topologically fixed by
+        sigma x sigma = 1 + psi (d_1 = d_psi = 1).
     """
     ising_out = {}
     for label, n_s in [("Pf", 1), ("PH-Pf", -1), ("aPf", -3), ("SU(2)_2", 3)]:
@@ -271,17 +454,20 @@ def verify_fabry_perot_interferometry():
     assert W_113.T * sp.Matrix([[1, 3], [3, 1]]) * W_113 == sp.Matrix([[1, 0], [0, -8]])
     assert W_113.T * sp.Matrix([1, 1]) == sp.Matrix([1, 2])
 
-    # Explicit K-matrix visibility computation (NO hardcoded 1.0!)
-    # Format: (name, K, t, probe_l_vectors, bulk_basis_vectors, note)
-    # Note: bulk_basis_vectors encode +e/4 quasiparticles of each flavour.
+    u18_analysis = _verify_u18_supermodular_quotient()
+
+    # Explicit K-matrix visibility computation (NO hardcoded 1.0, NO omitted electron!)
+    # Format: (name, K, t, probe_l_vectors, bulk_basis_vectors, class_pair_origin, note)
+    # Note: bulk_basis_vectors encode +e/4 quasiparticles of each class.
     abelian_specs = [
         (
-            "U(1)_8 (n=0)",
-            [[8]],
-            [2],
-            [[1]],
-            [[1]],
-            "Single minimal Q=+1/4 anyon class (l=[1], h=1/16); no degenerate partner flavour exists (l=[-3] has Q=-3/4, h=9/16), so |V|=1 for both even and odd N_qp regardless of polarization.",
+            "U(1)_8 (n=0, electron included)",
+            [[8, 0], [0, 1]],
+            [2, 1],
+            [[1, 0], [-3, 1]],
+            [[1, 0], [-3, 1]],
+            "electron-dressed Bogoliubov partner (m, a_1) = (e, a_1) x (psi, a_0); Delta = (1/16, 17/16) on clean chiral edge",
+            "With the physical electron included (C_bg=1 filled band: K=diag(8,1), t=[2,1], matching (C_0 x U(1)_8)/{1, f_el} and K=diag(8,1,-1) at C_bg=0), there are TWO Q=+1/4, h=1/16 classes: (e,a_1)=[1,0] and (m,a_1)=[-3,1], whose braiding differs by a sign (pi/4 vs 5*pi/4). Equal weights give |V_odd|=0; RG dominance of Delta=1/16 over 17/16 selects (e,a_1) alone (|V|=1 at fixed bulk n, or |q_1-q_2|^N under random bulk parity). Bosonic K=[[8]] alone omits f_el.",
         ),
         (
             "Halperin (3,3,1) (n=+2)",
@@ -289,6 +475,7 @@ def verify_fabry_perot_interferometry():
             [1, 1],
             [[1, 0], [0, 1]],
             [[1, 0], [0, 1]],
+            "two flavour-symmetric Q=+1/4 edge modes; Delta = (3/16, 3/16)",
             "Two symmetric Q=+1/4 flavours (h=3/16); 2*pi*(l_1-l_2)^T K^{-1} n = pi*(n_1-n_2). Exact |V_odd|=0 at p_1=p_2=1/2 (Stern et al. arXiv:0912.4394v2 Sec. II Eqs. (1)-(2)); lifted to |p_1-p_2| at fixed bulk n when flavour symmetry is broken.",
         ),
         (
@@ -297,6 +484,7 @@ def verify_fabry_perot_interferometry():
             [1, 1],
             [[1, 0], [0, 1]],
             [[1, 0], [0, 1]],
+            "two flavour-symmetric Q=+1/4 edge modes; Delta = (3/16, 3/16)",
             "Two symmetric Q=+1/4 flavours (h=15/16; GL(2,Z)-congruent to anti-U(1)_8 diag(1,-8)); 2*pi*(l_1-l_2)^T K^{-1} n = -pi*(n_1-n_2). Exact |V_odd|=0 at p_1=p_2=1/2; lifted to |p_1-p_2| when flavour symmetry is broken.",
         ),
         (
@@ -305,6 +493,7 @@ def verify_fabry_perot_interferometry():
             [1, 1, 1],
             [[0, -1, 0], [0, 0, -1]],
             [[0, -1, 0], [0, 0, -1]],
+            "two flavour-symmetric upstream Q=+1/4 edge modes; Delta = (3/16, 3/16)",
             "Two symmetric Q=+1/4 flavours in the upstream bar(331) sector (h=13/16; integer mode (1,0,0) braids trivially); 2*pi*(l_1-l_2)^T K^{-1} n = pi*(n_1-n_2). Exact |V_odd|=0 at p_1=p_2=1/2; lifted to |p_1-p_2| under flavour-symmetry breaking (note: upstream edge modes).",
         ),
         (
@@ -313,18 +502,21 @@ def verify_fabry_perot_interferometry():
             [0, 0, 1],
             [[-1, 0, 0], [0, -1, 0]],
             [[-1, 0, 0], [0, -1, 0]],
+            "two flavour-symmetric Q=+1/4 edge modes; Delta = (5/16, 5/16)",
             "Two symmetric Q=+1/4 flavours (h=5/16); 2*pi*(l_1-l_2)^T K^{-1} n = pi*(n_1-n_2) (third component carries Q=e/2 with zero phase difference). Exact |V_odd|=0 at p_1=p_2=1/2; lifted to |p_1-p_2| under flavour-symmetry breaking.",
         ),
     ]
 
     abelian_out = []
-    for name, K_list, t_list, probes, bulk_basis, note in abelian_specs:
+    for name, K_list, t_list, probes, bulk_basis, pair_origin, note in abelian_specs:
         K = sp.Matrix(K_list)
         t = sp.Matrix(t_list)
         Kinv = K.inv()
         k_flav = len(probes)
+        assert k_flav == 2
         probe_vecs = [sp.Matrix(p) for p in probes]
         bulk_vecs = [sp.Matrix(b) for b in bulk_basis]
+        clean_deltas, clean_qpc_exps = _clean_edge_scaling_dims(K, probe_vecs)
 
         # Verify every probe & bulk vector has exact charge Q = +1/4 and identical spin h mod 1
         h_set = set()
@@ -426,12 +618,15 @@ def verify_fabry_perot_interferometry():
         abelian_out.append({
             "name": name,
             "num_minimal_q_1_4_flavours": k_flav,
+            "class_pair_origin": pair_origin,
+            "clean_edge_scaling_dims": clean_deltas,
+            "clean_edge_qpc_exponents": clean_qpc_exps,
             "h_e_over_4_mod1": str(h_mod1),
             "self_braid_phase_over_2pi": str(self_braid_2pi),
             "self_braid_phase_over_pi": str((2 * self_braid_2pi) % 2),
             "cross_braid_phase_over_pi": (str((2 * cross_braid_2pi) % 2) if cross_braid_2pi is not None else None),
             "phase_diff_2pi_l1ml2_Kinv_over_pi": phase_diff_vec,
-            "N_eq_2_even_phases_over_pi": sorted(n2_phases_over_pi) if k_flav == 2 else ["1/2"],
+            "N_eq_2_even_phases_over_pi": sorted(n2_phases_over_pi),
             "monodromy_N_odd_visibility_sym_unpol": vis_sym_odd,
             "monodromy_N_even_visibility_sym_unpol": vis_sym_even,
             "monodromy_N_odd_visibility_pol_eta_0p5": vis_p075_odd,
@@ -439,7 +634,7 @@ def verify_fabry_perot_interferometry():
             "monodromy_N1_bulk_avg_p075_q075": bulk_avg_vis,
             "monodromy_N1_bulk_avg_p075_q050": bulk_avg_symq,
             "parity_visibility_ratio_sym_unpol": vis_sym_odd / vis_sym_even,
-            "exact_analytic_visibility_odd": "1" if k_flav == 1 else "|p_1 - p_2| (fixed bulk n); |(p_1 - p_2)*(q_1 - q_2)| (N=1 bulk average)",
+            "exact_analytic_visibility_odd": "|p_1 - p_2| (fixed bulk n); |(p_1 - p_2)*(q_1 - q_2)| (N=1 bulk average)",
             "topologically_protected_equal_weights": False,
             "flux_period_Phi0_over_e_star": "4",
             "note": note,
@@ -458,6 +653,7 @@ def verify_fabry_perot_interferometry():
         "caveat": "Predictions for both non-Abelian and Abelian states assume no coupling between localized bulk quasiparticles and chiral neutral edge modes (arXiv:0912.4394v2 Sec. I p. 2).",
         "non_abelian_ising": ising_out,
         "abelian_competitors": abelian_out,
+        "u1_8_electron_inclusion_analysis": u18_analysis,
         "anti_U1_8_GL2Z_equiv_to_113": {"W": [[int(x) for x in row] for row in W_113.tolist()], "det_W": int(W_113.det()), "verified": True},
         "srih_general_k_amplitude_eq5": srih_general_k,
     }
@@ -476,7 +672,7 @@ def verify_qpc_scaling_and_shot_noise():
         ("PH-Pf (n=-1)", "1/4", sp.Rational(1, 16), sp.Rational(1, 16), sp.Rational(0), True),
         ("aPf (anti-Pfaffian, n=-3)", "1/4", sp.Rational(1, 16), sp.Rational(3, 16), sp.Rational(7, 8), True),
         ("SU(2)_2 (n=+3)", "1/4", sp.Rational(1, 16), sp.Rational(3, 16), sp.Rational(1, 4), False),
-        ("U(1)_8 (strong pairing, n=0)", "1/4", sp.Rational(1, 16), sp.Rational(0), sp.Rational(1, 16), False),
+        ("U(1)_8 (strong pairing, n=0; dominant (e,a_1) mode)", "1/4", sp.Rational(1, 16), sp.Rational(0), sp.Rational(1, 16), False),
         ("Halperin (3,3,1) (n=+2)", "1/4", sp.Rational(1, 16), sp.Rational(1, 8), sp.Rational(3, 16), False),
         ("Halperin (1,1,3) (n=-2)", "1/4", sp.Rational(1, 16), sp.Rational(1, 8), sp.Rational(15, 16), True),
         ("Pair/boson tunneling (Pf, aPf, PH-Pf, K=8)", "1/2", sp.Rational(1, 4), sp.Rational(0), sp.Rational(1, 4), False),
@@ -539,6 +735,8 @@ def main():
             "fp_sym_unpol_odd_N_zero_abelian": [r["name"] for r in fp["abelian_competitors"] if r["monodromy_N_odd_visibility_sym_unpol"] < 1e-40],
             "fp_sym_unpol_odd_N_nonzero_abelian": [r["name"] for r in fp["abelian_competitors"] if r["monodromy_N_odd_visibility_sym_unpol"] > 0.99],
             "fp_two_flavour_pol_eta_0p5_odd_vis": max(r["monodromy_N_odd_visibility_pol_eta_0p5"] for r in fp["abelian_competitors"] if r["num_minimal_q_1_4_flavours"] == 2),
+            "fp_u18_single_species_iid_q050_N1_vis": fp["u1_8_electron_inclusion_analysis"]["single_species_iid_random_bulk_vis"]["q1_0p50"]["1"],
+            "fp_u18_single_species_iid_q075_N1_vis": fp["u1_8_electron_inclusion_analysis"]["single_species_iid_random_bulk_vis"]["q1_0p75"]["1"],
         },
         "thermal_equilibration_profiles": profiles,
         "fabry_perot_interferometry": fp,

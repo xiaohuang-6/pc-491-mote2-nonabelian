@@ -13,7 +13,10 @@
     "sigma_xy_plus_e_star_plus_kappa_unique": true,
     "sigma_xy_plus_e_star_plus_FP_unique": false,
     "sigma_xy_plus_e_star_plus_FP_sym_unpol_separates_ising": false,
-    "sigma_xy_plus_e_star_plus_FP_sym_unpol_degenerate_group_size": 7,
+    "sigma_xy_plus_e_star_plus_FP_sym_unpol_classes": 4,
+    "sigma_xy_plus_e_star_plus_FP_sym_unpol_degenerate_group_size": 8,
+    "sigma_xy_plus_e_star_plus_FP_u18_single_species_fixed_bulk_classes": 5,
+    "sigma_xy_plus_e_star_plus_FP_u18_single_species_fixed_bulk_degenerate_group_size": 7,
     "sigma_xy_plus_e_star_plus_FP_sym_broken_separates_ising": true
   },
   "thermal_budget": {
@@ -209,8 +212,9 @@
   },
   "probe_identifiability": {
     "states_count": 11,
-    "fp_assumption_symmetric": "Symmetric flavours & unpolarized interfering current (p_1 = p_2 = 1/2): Halperin (3,3,1), (1,1,3), and anti-(3,3,1) (plus n=+4 Z_2-dressed Abelian outside this 11-state subset) all collapse to |V_odd|=0, so FP alone only separates U(1)_8 (n=0) and leaves 7 topological orders degenerate.",
-    "fp_assumption_flavour_symmetry_broken": "Explicit flavour-symmetry breaking (p_1 != p_2 at fixed bulk n, yielding |V_odd| = |p_1 - p_2| > 0; or both p_1 != p_2 and q_1 != q_2 when bulk-averaged, yielding |(p_1 - p_2)(q_1 - q_2)| > 0), assuming no coupling between localized bulk quasiparticles and chiral neutral modes (arXiv:0912.4394v2 Sec. I p. 2).",
+    "fp_assumption_equal_weight": "Equal-weight tunneling (p_1 = p_2 = 1/2) for ALL Abelian states including electron-inclusive U(1)_8 (both (e,a_1) and (m,a_1) Q=+e/4, h=1/16 classes): all 5 Abelian competitors (U(1)_8, (3,3,1), (1,1,3), anti-(3,3,1), plus n=+4 outside this 11-state subset) collapse to |V_odd|=0, leaving ALL 8 nu_h=3/2 topological orders degenerate (4 classes total; zero gain over sigma_xy + e*/e).",
+    "fp_assumption_u18_single_species_fixed_bulk": "RG-motivated single-species (e,a_1) tunneling in U(1)_8 (p_1=1, p_2=0, justified by clean-edge Delta=1/16 vs 17/16) at fixed bulk n (or fixed bulk parity q_1=1), with symmetric unpolarized p_1=p_2=1/2 for (3,3,1), (1,1,3), and anti-(3,3,1): separates only U(1)_8 (5 classes, 7 degenerate). Under random bulk fermion parity (q_1=q_2=1/2), U(1)_8 yields |<V_N>| = |q_1-q_2|^N = 0 for all N >= 1, returning to 4 classes and 8 degenerate states.",
+    "fp_assumption_flavour_symmetry_broken": "Asymmetric tunneling (p_1 != p_2 at fixed bulk n, yielding |V_odd| = |p_1 - p_2| > 0; or both p_1 != p_2 and q_1 != q_2 for bulk-averaged N=1, yielding |(p_1 - p_2)(q_1 - q_2)| > 0): explicit flavour-symmetry breaking for (3,3,1)/(1,1,3)/anti-(3,3,1)/n=+4, and RG dominance Delta=1/16 vs 17/16 (or asymmetric weights) for U(1)_8, assuming no coupling between localized bulk quasiparticles and chiral neutral modes (arXiv:0912.4394v2 Sec. I p. 2).",
     "probe_progression": [
       {
         "probe_set": "sigma_xy only",
@@ -259,7 +263,44 @@
         "unresolved_groups": []
       },
       {
-        "probe_set": "sigma_xy + e*/e + Fabry-Perot (sym flavours, unpolarized)",
+        "probe_set": "sigma_xy + e*/e + Fabry-Perot (equal-weight, both U(1)_8 species + sym 2-flav, unpol)",
+        "equivalence_classes": 4,
+        "total_states": 11,
+        "uniquely_identifies_all": false,
+        "separates_ising_from_all_abelian": false,
+        "unresolved_groups": [
+          [
+            "Pf (unrecon)",
+            "PH-Pf",
+            "aPf",
+            "SU(2)_2 (n=+3)",
+            "U(1)_8 (n=0)",
+            "Halperin (3,3,1)",
+            "Halperin (1,1,3)",
+            "anti-(3,3,1)"
+          ]
+        ]
+      },
+      {
+        "probe_set": "sigma_xy + e*/e + kappa_xy + FP (equal-weight)",
+        "equivalence_classes": 11,
+        "total_states": 11,
+        "uniquely_identifies_all": true,
+        "separates_ising_from_all_abelian": true,
+        "unresolved_groups": []
+      },
+      {
+        "probe_set": "sigma_xy + e*/e + kappa_xy + FP (equal-weight) + QPC G(T)",
+        "equivalence_classes": 11,
+        "total_states": 11,
+        "uniquely_identifies_all": true,
+        "separates_ising_from_all_abelian": true,
+        "unresolved_groups": []
+      }
+    ],
+    "probe_progression_u18_single_species_fixed_bulk": [
+      {
+        "probe_set": "sigma_xy + e*/e + Fabry-Perot (U(1)_8 single-species (e,a_1) fixed bulk; 2-flav sym/unpol)",
         "equivalence_classes": 5,
         "total_states": 11,
         "uniquely_identifies_all": false,
@@ -277,15 +318,7 @@
         ]
       },
       {
-        "probe_set": "sigma_xy + e*/e + kappa_xy + FP (sym/unpol)",
-        "equivalence_classes": 11,
-        "total_states": 11,
-        "uniquely_identifies_all": true,
-        "separates_ising_from_all_abelian": true,
-        "unresolved_groups": []
-      },
-      {
-        "probe_set": "sigma_xy + e*/e + kappa_xy + FP (sym/unpol) + QPC G(T)",
+        "probe_set": "sigma_xy + e*/e + kappa_xy + FP (U(1)_8 single-species fixed bulk)",
         "equivalence_classes": 11,
         "total_states": 11,
         "uniquely_identifies_all": true,
@@ -295,7 +328,7 @@
     ],
     "probe_progression_flavour_symmetry_broken": [
       {
-        "probe_set": "sigma_xy + e*/e + Fabry-Perot (flavour-symmetry broken, p_1!=p_2 fixed bulk)",
+        "probe_set": "sigma_xy + e*/e + Fabry-Perot (asymmetric tunneling p_1!=p_2, fixed bulk)",
         "equivalence_classes": 5,
         "total_states": 11,
         "uniquely_identifies_all": false,
@@ -316,7 +349,7 @@
         ]
       },
       {
-        "probe_set": "sigma_xy + e*/e + kappa_xy + FP (flavour-symmetry broken)",
+        "probe_set": "sigma_xy + e*/e + kappa_xy + FP (asymmetric tunneling, fixed bulk)",
         "equivalence_classes": 11,
         "total_states": 11,
         "uniquely_identifies_all": true,
@@ -324,7 +357,7 @@
         "unresolved_groups": []
       },
       {
-        "probe_set": "sigma_xy + e*/e + kappa_xy + FP (flavour-symmetry broken) + QPC G(T)",
+        "probe_set": "sigma_xy + e*/e + kappa_xy + FP (asymmetric tunneling, fixed bulk) + QPC G(T)",
         "equivalence_classes": 11,
         "total_states": 11,
         "uniquely_identifies_all": true,

@@ -143,30 +143,41 @@ def hypothesis_power_bounds():
 
 def probe_identifiability_matrix():
     """Exact equivalence-class partition of 11 candidate states at nu_h = 3/2
-    under progressive experimental probe sets, explicitly contrasting:
-      (A) symmetric flavours & unpolarized interfering current (p_1 = p_2 = 1/2),
-          where Halperin (3,3,1), (1,1,3), and anti-(3,3,1) share the exact
-          same odd-N_qp Fabry-Perot visibility collapse |V_odd| = 0 as Ising
-          states (Stern et al. arXiv:0912.4394v2 Sec. II Eqs. (1)-(2)), leaving
-          7 topological orders degenerate; and
-      (B) explicit flavour-symmetry breaking (p_1 != p_2 at fixed bulk n, or
-          both p_1 != p_2 and q_1 != q_2 when bulk-averaged; assuming no
-          bulk-neutral-mode coupling), which lifts |V_odd| = |p_1 - p_2| > 0
-          for the two-flavour Abelian states while keeping Ising states at 0.
+    under progressive experimental probe sets, explicitly contrasting three
+    Fabry-Perot regimes (all with electron-inclusive U(1)_8 hosting TWO
+    Q=+e/4, h=1/16 classes, (e,a_1) and (m,a_1), matching Theorem 1):
+      (A) Equal-weight tunneling (p_1 = p_2 = 1/2) for ALL Abelian competitors
+          including U(1)_8: every Abelian nu_h=3/2 state (U(1)_8, (3,3,1),
+          (1,1,3), anti-(3,3,1), plus n=+4 outside this 11-state subset) gives
+          |V_odd| = 0, leaving ALL 8 nu_h=3/2 topological orders degenerate
+          (4 classes total; FP adds zero separation over sigma_xy + e*/e).
+      (B) Single-species (e,a_1) tunneling in U(1)_8 (p_1 = 1, p_2 = 0,
+          motivated by clean-edge Delta=1/16 vs 17/16) at FIXED bulk n (or
+          fixed bulk parity q_1 = 1), with symmetric unpolarized p_1=p_2=1/2
+          for the three flavour-symmetric states: separates only U(1)_8 and
+          leaves 7 states degenerate (5 classes). Under random bulk parity
+          q_1 = q_2 = 1/2, U(1)_8 collapses back to |<V_N>| = |q_1-q_2|^N = 0
+          for all N >= 1 (returning to Regime A: 4 classes, 8 degenerate).
+      (C) Asymmetric tunneling (p_1 != p_2) at fixed bulk n (explicit flavour-
+          symmetry breaking for (3,3,1)/(1,1,3)/anti-(3,3,1)/n=+4, and RG-
+          selected or asymmetric weights for U(1)_8), assuming no bulk-neutral-
+          mode coupling (arXiv:0912.4394v2 Sec. I p. 2): lifts |V_odd| =
+          |p_1 - p_2| > 0 for all Abelian competitors while Ising states stay
+          locked at 0 (5 classes, separating 4 Ising vs 4 Abelian).
     """
-    # Tuple: (sigma_xy, e*/e, FP_sym_unpol_collapsed, FP_flavour_broken_collapsed, kappa_xy_eq, G_tun_alpha)
+    # Tuple: (sigma_xy, e*/e, FP_equal_wt, FP_u18_single_fixed, FP_asymmetric_fixed, kappa_xy_eq, G_tun_alpha)
     states = [
-        ("Pf (unrecon)",       "3/2", "1/4", True,  True,  "5/2", "-3/2"),
-        ("PH-Pf",              "3/2", "1/4", True,  True,  "3/2", "-3/2"),
-        ("aPf",                "3/2", "1/4", True,  True,  "1/2", "-1"),
-        ("SU(2)_2 (n=+3)",     "3/2", "1/4", True,  True,  "7/2", "-1"),
-        ("U(1)_8 (n=0)",       "3/2", "1/4", False, False, "2",   "-7/4"),
-        ("Halperin (3,3,1)",   "3/2", "1/4", True,  False, "3",   "-5/4"),
-        ("Halperin (1,1,3)",   "3/2", "1/4", True,  False, "1",   "-1"),
-        ("anti-(3,3,1)",       "3/2", "1/4", True,  False, "0",   "-1"),
-        ("CDW + C=1 band 1",   "1",   "1",   False, False, "1",   "0"),
-        ("AHC (C=1) + C=1",    "2",   "1",   False, False, "2",   "0"),
-        ("TR-pair nu=3 (hel)", "0",   "1/4", True,  True,  "0",   "-3/2"),
+        ("Pf (unrecon)",       "3/2", "1/4", True,  True,  True,  "5/2", "-3/2"),
+        ("PH-Pf",              "3/2", "1/4", True,  True,  True,  "3/2", "-3/2"),
+        ("aPf",                "3/2", "1/4", True,  True,  True,  "1/2", "-1"),
+        ("SU(2)_2 (n=+3)",     "3/2", "1/4", True,  True,  True,  "7/2", "-1"),
+        ("U(1)_8 (n=0)",       "3/2", "1/4", True,  False, False, "2",   "-7/4"),
+        ("Halperin (3,3,1)",   "3/2", "1/4", True,  True,  False, "3",   "-5/4"),
+        ("Halperin (1,1,3)",   "3/2", "1/4", True,  True,  False, "1",   "-1"),
+        ("anti-(3,3,1)",       "3/2", "1/4", True,  True,  False, "0",   "-1"),
+        ("CDW + C=1 band 1",   "1",   "1",   False, False, False, "1",   "0"),
+        ("AHC (C=1) + C=1",    "2",   "1",   False, False, False, "2",   "0"),
+        ("TR-pair nu=3 (hel)", "0",   "1/4", True,  True,  True,  "0",   "-3/2"),
     ]
     ising_set = {"Pf (unrecon)", "PH-Pf", "aPf", "SU(2)_2 (n=+3)"}
     abelian_32_set = {"U(1)_8 (n=0)", "Halperin (3,3,1)", "Halperin (1,1,3)", "anti-(3,3,1)"}
@@ -181,7 +192,6 @@ def probe_identifiability_matrix():
                 buckets.setdefault(sig, []).append(name)
             unresolved = [v for v in buckets.values() if len(v) > 1]
             is_unique = (len(unresolved) == 0)
-            # Does this probe set separate all 4 Ising states from all 4 Abelian nu_h=3/2 states?
             separates_ising = all(
                 not (any(s in ising_set for s in grp) and any(s in abelian_32_set for s in grp))
                 for grp in buckets.values()
@@ -196,30 +206,40 @@ def probe_identifiability_matrix():
             })
         return out
 
-    # Indices into st[1:]: 0=sigma_xy, 1=e*/e, 2=FP_sym_unpol, 3=FP_flavour_broken, 4=kappa_xy_eq, 5=G_tun
-    prog_sym = partition_for([
+    # Indices into st[1:]: 0=sigma_xy, 1=e*/e, 2=FP_equal_wt, 3=FP_u18_single_fixed, 4=FP_asym_fixed, 5=kappa_xy_eq, 6=G_tun
+    prog_equal = partition_for([
         ("sigma_xy only", [0]),
         ("sigma_xy + e*/e", [0, 1]),
-        ("sigma_xy + e*/e + kappa_xy (eq, 0.05 acc)", [0, 1, 4]),
-        ("sigma_xy + e*/e + Fabry-Perot (sym flavours, unpolarized)", [0, 1, 2]),
-        ("sigma_xy + e*/e + kappa_xy + FP (sym/unpol)", [0, 1, 2, 4]),
-        ("sigma_xy + e*/e + kappa_xy + FP (sym/unpol) + QPC G(T)", [0, 1, 2, 4, 5]),
+        ("sigma_xy + e*/e + kappa_xy (eq, 0.05 acc)", [0, 1, 5]),
+        ("sigma_xy + e*/e + Fabry-Perot (equal-weight, both U(1)_8 species + sym 2-flav, unpol)", [0, 1, 2]),
+        ("sigma_xy + e*/e + kappa_xy + FP (equal-weight)", [0, 1, 2, 5]),
+        ("sigma_xy + e*/e + kappa_xy + FP (equal-weight) + QPC G(T)", [0, 1, 2, 5, 6]),
+    ])
+    prog_u18_single = partition_for([
+        ("sigma_xy + e*/e + Fabry-Perot (U(1)_8 single-species (e,a_1) fixed bulk; 2-flav sym/unpol)", [0, 1, 3]),
+        ("sigma_xy + e*/e + kappa_xy + FP (U(1)_8 single-species fixed bulk)", [0, 1, 3, 5]),
     ])
     prog_broken = partition_for([
-        ("sigma_xy + e*/e + Fabry-Perot (flavour-symmetry broken, p_1!=p_2 fixed bulk)", [0, 1, 3]),
-        ("sigma_xy + e*/e + kappa_xy + FP (flavour-symmetry broken)", [0, 1, 3, 4]),
-        ("sigma_xy + e*/e + kappa_xy + FP (flavour-symmetry broken) + QPC G(T)", [0, 1, 3, 4, 5]),
+        ("sigma_xy + e*/e + Fabry-Perot (asymmetric tunneling p_1!=p_2, fixed bulk)", [0, 1, 4]),
+        ("sigma_xy + e*/e + kappa_xy + FP (asymmetric tunneling, fixed bulk)", [0, 1, 4, 5]),
+        ("sigma_xy + e*/e + kappa_xy + FP (asymmetric tunneling, fixed bulk) + QPC G(T)", [0, 1, 4, 5, 6]),
     ])
 
     # Verify exact progressions
-    assert prog_sym[0]["equivalence_classes"] == 4
-    assert prog_sym[1]["equivalence_classes"] == 4
-    assert prog_sym[2]["uniquely_identifies_all"] is True
-    assert prog_sym[3]["equivalence_classes"] == 5
-    assert prog_sym[3]["uniquely_identifies_all"] is False
-    assert prog_sym[3]["separates_ising_from_all_abelian"] is False
-    assert len(prog_sym[3]["unresolved_groups"]) == 1 and len(prog_sym[3]["unresolved_groups"][0]) == 7
-    assert prog_sym[4]["uniquely_identifies_all"] is True
+    assert prog_equal[0]["equivalence_classes"] == 4
+    assert prog_equal[1]["equivalence_classes"] == 4
+    assert prog_equal[2]["uniquely_identifies_all"] is True
+    assert prog_equal[3]["equivalence_classes"] == 4
+    assert prog_equal[3]["uniquely_identifies_all"] is False
+    assert prog_equal[3]["separates_ising_from_all_abelian"] is False
+    assert len(prog_equal[3]["unresolved_groups"]) == 1 and len(prog_equal[3]["unresolved_groups"][0]) == 8
+    assert prog_equal[4]["uniquely_identifies_all"] is True
+
+    assert prog_u18_single[0]["equivalence_classes"] == 5
+    assert prog_u18_single[0]["uniquely_identifies_all"] is False
+    assert prog_u18_single[0]["separates_ising_from_all_abelian"] is False
+    assert len(prog_u18_single[0]["unresolved_groups"]) == 1 and len(prog_u18_single[0]["unresolved_groups"][0]) == 7
+    assert prog_u18_single[1]["uniquely_identifies_all"] is True
 
     assert prog_broken[0]["equivalence_classes"] == 5
     assert prog_broken[0]["uniquely_identifies_all"] is False
@@ -228,9 +248,11 @@ def probe_identifiability_matrix():
 
     return {
         "states_count": len(states),
-        "fp_assumption_symmetric": "Symmetric flavours & unpolarized interfering current (p_1 = p_2 = 1/2): Halperin (3,3,1), (1,1,3), and anti-(3,3,1) (plus n=+4 Z_2-dressed Abelian outside this 11-state subset) all collapse to |V_odd|=0, so FP alone only separates U(1)_8 (n=0) and leaves 7 topological orders degenerate.",
-        "fp_assumption_flavour_symmetry_broken": "Explicit flavour-symmetry breaking (p_1 != p_2 at fixed bulk n, yielding |V_odd| = |p_1 - p_2| > 0; or both p_1 != p_2 and q_1 != q_2 when bulk-averaged, yielding |(p_1 - p_2)(q_1 - q_2)| > 0), assuming no coupling between localized bulk quasiparticles and chiral neutral modes (arXiv:0912.4394v2 Sec. I p. 2).",
-        "probe_progression": prog_sym,
+        "fp_assumption_equal_weight": "Equal-weight tunneling (p_1 = p_2 = 1/2) for ALL Abelian states including electron-inclusive U(1)_8 (both (e,a_1) and (m,a_1) Q=+e/4, h=1/16 classes): all 5 Abelian competitors (U(1)_8, (3,3,1), (1,1,3), anti-(3,3,1), plus n=+4 outside this 11-state subset) collapse to |V_odd|=0, leaving ALL 8 nu_h=3/2 topological orders degenerate (4 classes total; zero gain over sigma_xy + e*/e).",
+        "fp_assumption_u18_single_species_fixed_bulk": "RG-motivated single-species (e,a_1) tunneling in U(1)_8 (p_1=1, p_2=0, justified by clean-edge Delta=1/16 vs 17/16) at fixed bulk n (or fixed bulk parity q_1=1), with symmetric unpolarized p_1=p_2=1/2 for (3,3,1), (1,1,3), and anti-(3,3,1): separates only U(1)_8 (5 classes, 7 degenerate). Under random bulk fermion parity (q_1=q_2=1/2), U(1)_8 yields |<V_N>| = |q_1-q_2|^N = 0 for all N >= 1, returning to 4 classes and 8 degenerate states.",
+        "fp_assumption_flavour_symmetry_broken": "Asymmetric tunneling (p_1 != p_2 at fixed bulk n, yielding |V_odd| = |p_1 - p_2| > 0; or both p_1 != p_2 and q_1 != q_2 for bulk-averaged N=1, yielding |(p_1 - p_2)(q_1 - q_2)| > 0): explicit flavour-symmetry breaking for (3,3,1)/(1,1,3)/anti-(3,3,1)/n=+4, and RG dominance Delta=1/16 vs 17/16 (or asymmetric weights) for U(1)_8, assuming no coupling between localized bulk quasiparticles and chiral neutral modes (arXiv:0912.4394v2 Sec. I p. 2).",
+        "probe_progression": prog_equal,
+        "probe_progression_u18_single_species_fixed_bulk": prog_u18_single,
         "probe_progression_flavour_symmetry_broken": prog_broken,
     }
 
@@ -255,7 +277,10 @@ def main():
             "sigma_xy_plus_e_star_plus_kappa_unique": ident["probe_progression"][2]["uniquely_identifies_all"],
             "sigma_xy_plus_e_star_plus_FP_unique": ident["probe_progression"][3]["uniquely_identifies_all"],
             "sigma_xy_plus_e_star_plus_FP_sym_unpol_separates_ising": ident["probe_progression"][3]["separates_ising_from_all_abelian"],
+            "sigma_xy_plus_e_star_plus_FP_sym_unpol_classes": ident["probe_progression"][3]["equivalence_classes"],
             "sigma_xy_plus_e_star_plus_FP_sym_unpol_degenerate_group_size": len(ident["probe_progression"][3]["unresolved_groups"][0]),
+            "sigma_xy_plus_e_star_plus_FP_u18_single_species_fixed_bulk_classes": ident["probe_progression_u18_single_species_fixed_bulk"][0]["equivalence_classes"],
+            "sigma_xy_plus_e_star_plus_FP_u18_single_species_fixed_bulk_degenerate_group_size": len(ident["probe_progression_u18_single_species_fixed_bulk"][0]["unresolved_groups"][0]),
             "sigma_xy_plus_e_star_plus_FP_sym_broken_separates_ising": ident["probe_progression_flavour_symmetry_broken"][0]["separates_ising_from_all_abelian"],
         },
         "thermal_budget": budget,
